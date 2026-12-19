@@ -1,10 +1,14 @@
 -- =====================================================================
 -- Rota Plena — Schema Supabase (Área de Usuário, Diário e Depoimentos)
--- Cole este arquivo inteiro no SQL Editor do Supabase e clique em "Run".
+-- Endurecido com boas práticas de segurança RLS e Postgres (2026-12)
 -- =====================================================================
 
--- Extensão para UUID
-create extension if not exists pgcrypto;
+create extension if not exists pgcrypto with schema extensions;
+
+-- Schema privado para funções auxiliares SECURITY DEFINER (não exposto via Data API)
+create schema if not exists private;
+revoke all on schema private from public, anon, authenticated;
+grant usage on schema private to authenticated;
 
 -- 1. Perfis de usuário (vinculados ao auth.users)
 create table if not exists public.profiles (
@@ -55,43 +59,29 @@ create table if not exists public.testimonials (
 );
 
 create index if not exists idx_testimonials_public
-  on public.testimonials (status, created_at desc);
+  on public.testimonials (status, created_at desc)
+  where status = 'aprovado' and consent_public = true;
 
 create index if not exists idx_testimonials_user
   on public.testimonials (user_id, created_at desc);
 
--- 4. Atualização automática de updated_at
-create or replace function public.set_updated_at()
+-- 4. Funções internas (schema private, search_path fixo vazio)
+create or replace function private.set_updated_at()
 returns trigger
 language plpgsql
+set search_path = ''
 as $$
 begin
-  new.updated_at = now();
+  new.updated_at := now();
   return new;
 end;
 $$;
 
-drop trigger if exists trg_profiles_updated on public.profiles;
-create trigger trg_profiles_updated
-  before update on public.profiles
-  for each row execute function public.set_updated_at();
-
-drop trigger if exists trg_diary_updated on public.diary_entries;
-create trigger trg_diary_updated
-  before update on public.diary_entries
-  for each row execute function public.set_updated_at();
-
-drop trigger if exists trg_testimonials_updated on public.testimonials;
-create trigger trg_testimonials_updated
-  before update on public.testimonials
-  for each row execute function public.set_updated_at();
-
--- 5. Criação automática do perfil ao cadastrar usuário
-create or replace function public.handle_new_user()
+create or replace function private.handle_new_user()
 returns trigger
 language plpgsql
 security definer
-set search_path = public
+set search_path = ''
 as $$
 begin
   insert into public.profiles (id, display_name)
@@ -108,40 +98,35 @@ begin
 end;
 $$;
 
-drop trigger if exists on_auth_user_created on auth.users;
-create trigger on_auth_user_created
-  after insert on auth.users
-  for each row execute function public.handle_new_user();
-
--- 6. Helper para verificar se o usuário autenticado é admin
-create or replace function public.is_admin()
+create or replace function private.is_admin()
 returns boolean
 language sql
 stable
 security definer
-set search_path = public
+set search_path = ''
 as $$
   select exists (
     select 1
     from public.profiles
-    where id = auth.uid()
+    where id = (select auth.uid())
       and role = 'admin'
   );
 $$;
 
--- 7. Força novos depoimentos a sempre entrarem como "pendente" (não-admins)
-create or replace function public.enforce_testimonial_moderation()
+revoke all on function private.is_admin() from public, anon;
+grant execute on function private.is_admin() to authenticated;
+
+create or replace function private.enforce_testimonial_moderation()
 returns trigger
 language plpgsql
 security definer
-set search_path = public
+set search_path = ''
 as $$
 begin
-  if not public.is_admin() then
+  if not private.is_admin() then
     if tg_op = 'INSERT' then
       new.status := 'pendente';
     elsif tg_op = 'UPDATE' then
-      -- Ao editar um depoimento, ele volta para moderação e não pode se auto-aprovar
       new.status := 'pendente';
       new.user_id := old.user_id;
     end if;
@@ -150,32 +135,63 @@ begin
 end;
 $$;
 
-drop trigger if exists trg_testimonials_moderation on public.testimonials;
-create trigger trg_testimonials_moderation
-  before insert or update on public.testimonials
-  for each row execute function public.enforce_testimonial_moderation();
-
--- 8. Impede que um usuário comum altere o próprio campo role para admin
-create or replace function public.protect_profile_role()
+create or replace function private.protect_profile_role()
 returns trigger
 language plpgsql
 security definer
-set search_path = public
+set search_path = ''
 as $$
 begin
-  if not public.is_admin() then
+  if not private.is_admin() then
     new.role := old.role;
   end if;
   return new;
 end;
 $$;
 
+-- 5. Triggers
+drop trigger if exists trg_profiles_updated on public.profiles;
+create trigger trg_profiles_updated
+  before update on public.profiles
+  for each row execute function private.set_updated_at();
+
+drop trigger if exists trg_diary_updated on public.diary_entries;
+create trigger trg_diary_updated
+  before update on public.diary_entries
+  for each row execute function private.set_updated_at();
+
+drop trigger if exists trg_testimonials_updated on public.testimonials;
+create trigger trg_testimonials_updated
+  before update on public.testimonials
+  for each row execute function private.set_updated_at();
+
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created
+  after insert on auth.users
+  for each row execute function private.handle_new_user();
+
+drop trigger if exists trg_testimonials_moderation on public.testimonials;
+create trigger trg_testimonials_moderation
+  before insert or update on public.testimonials
+  for each row execute function private.enforce_testimonial_moderation();
+
 drop trigger if exists trg_protect_profile_role on public.profiles;
 create trigger trg_protect_profile_role
   before update on public.profiles
-  for each row execute function public.protect_profile_role();
+  for each row execute function private.protect_profile_role();
 
--- 9. Row Level Security (RLS)
+-- 6. Grants explícitos mínimos (Data API)
+revoke all on table public.profiles from anon, authenticated;
+grant select, insert, update on table public.profiles to authenticated;
+
+revoke all on table public.diary_entries from anon, authenticated;
+grant select, insert, update, delete on table public.diary_entries to authenticated;
+
+revoke all on table public.testimonials from anon, authenticated;
+grant select on table public.testimonials to anon;
+grant select, insert, update, delete on table public.testimonials to authenticated;
+
+-- 7. Row Level Security (RLS)
 alter table public.profiles enable row level security;
 alter table public.diary_entries enable row level security;
 alter table public.testimonials enable row level security;
@@ -184,73 +200,90 @@ alter table public.testimonials enable row level security;
 drop policy if exists "profiles_select_own_or_admin" on public.profiles;
 create policy "profiles_select_own_or_admin"
   on public.profiles for select
-  using (auth.uid() = id or public.is_admin());
+  to authenticated
+  using ((select auth.uid()) = id or (select private.is_admin()));
 
 drop policy if exists "profiles_insert_own" on public.profiles;
 create policy "profiles_insert_own"
   on public.profiles for insert
-  with check (auth.uid() = id and role = 'member');
+  to authenticated
+  with check ((select auth.uid()) = id and role = 'member');
 
 drop policy if exists "profiles_update_own" on public.profiles;
 create policy "profiles_update_own"
   on public.profiles for update
-  using (auth.uid() = id)
-  with check (auth.uid() = id);
+  to authenticated
+  using ((select auth.uid()) = id)
+  with check ((select auth.uid()) = id);
 
--- Policies: diary_entries (strictly private to owner)
+-- Policies: diary_entries (estritamente privado ao dono)
 drop policy if exists "diary_select_own" on public.diary_entries;
 create policy "diary_select_own"
   on public.diary_entries for select
-  using (auth.uid() = user_id);
+  to authenticated
+  using ((select auth.uid()) = user_id);
 
 drop policy if exists "diary_insert_own" on public.diary_entries;
 create policy "diary_insert_own"
   on public.diary_entries for insert
-  with check (auth.uid() = user_id);
+  to authenticated
+  with check ((select auth.uid()) = user_id);
 
 drop policy if exists "diary_update_own" on public.diary_entries;
 create policy "diary_update_own"
   on public.diary_entries for update
-  using (auth.uid() = user_id)
-  with check (auth.uid() = user_id);
+  to authenticated
+  using ((select auth.uid()) = user_id)
+  with check ((select auth.uid()) = user_id);
 
 drop policy if exists "diary_delete_own" on public.diary_entries;
 create policy "diary_delete_own"
   on public.diary_entries for delete
-  using (auth.uid() = user_id);
+  to authenticated
+  using ((select auth.uid()) = user_id);
 
--- Policies: testimonials
-drop policy if exists "testimonials_select_public_or_own_or_admin" on public.testimonials;
-create policy "testimonials_select_public_or_own_or_admin"
+-- Policies: testimonials (público lê só aprovados com consentimento)
+drop policy if exists "testimonials_select_public_anon" on public.testimonials;
+create policy "testimonials_select_public_anon"
   on public.testimonials for select
+  to anon
+  using (status = 'aprovado' and consent_public = true);
+
+drop policy if exists "testimonials_select_authenticated" on public.testimonials;
+create policy "testimonials_select_authenticated"
+  on public.testimonials for select
+  to authenticated
   using (
     (status = 'aprovado' and consent_public = true)
-    or auth.uid() = user_id
-    or public.is_admin()
+    or (select auth.uid()) = user_id
+    or (select private.is_admin())
   );
 
 drop policy if exists "testimonials_insert_own" on public.testimonials;
 create policy "testimonials_insert_own"
   on public.testimonials for insert
-  with check (auth.uid() = user_id and status = 'pendente');
+  to authenticated
+  with check ((select auth.uid()) = user_id and status = 'pendente');
 
 drop policy if exists "testimonials_update_own_or_admin" on public.testimonials;
 create policy "testimonials_update_own_or_admin"
   on public.testimonials for update
-  using (auth.uid() = user_id or public.is_admin())
-  with check (auth.uid() = user_id or public.is_admin());
+  to authenticated
+  using ((select auth.uid()) = user_id or (select private.is_admin()))
+  with check ((select auth.uid()) = user_id or (select private.is_admin()));
 
 drop policy if exists "testimonials_delete_own_or_admin" on public.testimonials;
 create policy "testimonials_delete_own_or_admin"
   on public.testimonials for delete
-  using (auth.uid() = user_id or public.is_admin());
+  to authenticated
+  using ((select auth.uid()) = user_id or (select private.is_admin()));
 
--- 10. Exclusão definitiva da própria conta e dados (LGPD)
+-- 8. Exclusão definitiva da própria conta e dados (LGPD)
 create or replace function public.delete_my_account()
 returns void
 language plpgsql
 security definer
-set search_path = public, auth
+set search_path = ''
 as $$
 begin
   if auth.uid() is null then
@@ -260,24 +293,31 @@ begin
 end;
 $$;
 
-revoke all on function public.delete_my_account() from public;
+revoke all on function public.delete_my_account() from public, anon;
 grant execute on function public.delete_my_account() to authenticated;
 
--- 11. Estrutura opcional de fotos (bucket Storage — descomente quando quiser ativar upload)
+-- 9. Estrutura opcional de fotos (bucket Storage — descomente quando quiser ativar upload)
 -- insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 -- values ('rota-plena-fotos', 'rota-plena-fotos', true, 2097152, array['image/jpeg', 'image/png', 'image/webp'])
 -- on conflict (id) do nothing;
 --
 -- create policy "fotos_public_read" on storage.objects for select
+--   to anon, authenticated
 --   using (bucket_id = 'rota-plena-fotos');
 -- create policy "fotos_user_upload" on storage.objects for insert
---   with check (bucket_id = 'rota-plena-fotos' and (storage.foldername(name))[1] = auth.uid()::text);
+--   to authenticated
+--   with check (bucket_id = 'rota-plena-fotos' and (storage.foldername(name))[1] = (select auth.uid())::text);
+-- create policy "fotos_user_update" on storage.objects for update
+--   to authenticated
+--   using (bucket_id = 'rota-plena-fotos' and (storage.foldername(name))[1] = (select auth.uid())::text)
+--   with check (bucket_id = 'rota-plena-fotos' and (storage.foldername(name))[1] = (select auth.uid())::text);
 -- create policy "fotos_user_delete" on storage.objects for delete
---   using (bucket_id = 'rota-plena-fotos' and (storage.foldername(name))[1] = auth.uid()::text);
+--   to authenticated
+--   using (bucket_id = 'rota-plena-fotos' and (storage.foldername(name))[1] = (select auth.uid())::text);
 
 -- =====================================================================
 -- Depois que você (Sávio) criar a sua própria conta no site, promova-a
--- para admin executando UMA vez (trocando pelo seu e-mail real):
+-- para admin executando UMA vez (ou me avisando por aqui):
 --
 -- update public.profiles
 -- set role = 'admin'
