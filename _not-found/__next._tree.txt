@@ -1,4 +1,4 @@
 :HL["/_next/static/chunks/0e8_l3wqpzyfa.css","style"]
 :HL["/_next/static/chunks/0rpx72o~pizj2.css","style"]
 :HL["/rota-plena-logo-128.webp","image"]
-0:{"tree":{"name":"","param":null,"prefetchHints":16,"slots":{"children":{"name":"/_not-found","param":null,"prefetchHints":0,"slots":{"children":{"name":"__PAGE__","param":null,"prefetchHints":0,"slots":null}}}}},"staleTime":300,"buildId":"Ug8Vdis2g9ooT6rP5wyFf"}
+0:{"tree":{"name":"","param":null,"prefetchHints":16,"slots":{"children":{"name":"/_not-found","param":null,"prefetchHints":0,"slots":{"children":{"name":"__PAGE__","param":null,"prefetchHints":0,"slots":null}}}}},"staleTime":300,"buildId":"HQq7DONEYpN28V2banxwC"}
