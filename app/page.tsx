@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PortalFooter, PortalHeader } from "./components/PortalChrome";
+import WeekendWeatherTeaser from "./components/WeekendWeatherTeaser";
 import { getPublishedArticles } from "../db/cms";
 import { getPublicDiaryEntries } from "../db/diaries";
 import { cronicaSlugs, primeirosPassosSlugs } from "./data/editorial";
@@ -64,6 +65,8 @@ export default async function Home() {
         <div className="portal-section-head"><div><p className="eyebrow dark">GUIAS PARA A PRIMEIRA VIAGEM</p><h2>Leia antes de sair.</h2></div><Link href="/comecar/#guias">Todos os guias →</Link></div>
         <ol className="rp-list">{guias.map((article) => <li key={article.slug}><Link href={`/blog/${article.slug}/`}><small>{article.category}</small><b>{article.title}</b><span>{article.reading} de leitura →</span></Link></li>)}</ol>
       </section>
+
+      <WeekendWeatherTeaser />
 
       <section className="rp-section alt">
         <div className="portal-section-head"><div><p className="eyebrow dark">DESTINOS</p><h2>Perto o bastante para voltar no mesmo dia.</h2></div><Link href="/mapa/">Lugares por onde passei →</Link></div>
