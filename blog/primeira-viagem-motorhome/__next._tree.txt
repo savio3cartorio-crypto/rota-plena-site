@@ -1,3 +1,3 @@
-:HL["/_next/static/chunks/17q3bu_x5g635.css","style"]
+:HL["/_next/static/chunks/15ce~tsap9r7_.css","style"]
 :HL["/rota-plena-marca.svg","image"]
-0:{"tree":{"name":"","param":null,"prefetchHints":16,"slots":{"children":{"name":"blog","param":null,"prefetchHints":0,"slots":{"children":{"name":"slug","param":{"type":"d","key":"primeira-viagem-motorhome","siblings":null},"prefetchHints":0,"slots":{"children":{"name":"__PAGE__","param":null,"prefetchHints":0,"slots":null}}}}}}},"staleTime":300,"buildId":"biPJTlwVG0hYA0mNXSObQ"}
+0:{"tree":{"name":"","param":null,"prefetchHints":16,"slots":{"children":{"name":"blog","param":null,"prefetchHints":0,"slots":{"children":{"name":"slug","param":{"type":"d","key":"primeira-viagem-motorhome","siblings":null},"prefetchHints":0,"slots":{"children":{"name":"__PAGE__","param":null,"prefetchHints":0,"slots":null}}}}}}},"staleTime":300,"buildId":"OdH90IHK-5P31PwDuIeXq"}
