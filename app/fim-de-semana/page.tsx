@@ -12,7 +12,7 @@ export const metadata: Metadata = {
     url: absoluteUrl("/fim-de-semana"),
     title: "Fim de semana na rota | Rota Plena",
     description: "Compare o céu do vale, da serra e do litoral em tempo real e organize sua próxima saída.",
-    images: [{ url: "/assets/visual/camping-real-cc0.webp", width: 1280, height: 720, alt: "Área de camping com veículos, barracas e montanhas" }],
+    images: [{ url: "/assets/visual/acampamento-serra-dourado.webp", width: 1344, height: 756, alt: "Barraca iluminada e carro de acampamento na Serra da Mantiqueira ao entardecer" }],
   },
 };
 

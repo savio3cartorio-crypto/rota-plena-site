@@ -1,12 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Rota Plena">
-  <defs><clipPath id="c"><circle cx="32" cy="32" r="30"/></clipPath></defs>
-  <circle cx="32" cy="32" r="31" fill="#073d2a"/>
-  <g clip-path="url(#c)">
-    <circle cx="40" cy="26" r="8.5" fill="#eeb126"/>
-    <path d="M0 42 L15 29 L24 36 L35 25 L50 36 L64 30 L64 64 L0 64 Z" fill="#0d5a3d"/>
-    <path d="M0 47 L20 38 L36 44 L64 37 L64 64 L0 64 Z" fill="#14704c"/>
-    <path d="M23 64 L31 42 L33 42 L41 64 Z" fill="#f7f2e8"/>
-    <path d="M32 46 L32 49 M32 53 L32 57 M32 60 L32 64" stroke="#eeb126" stroke-width="1.6" stroke-linecap="round"/>
+  <defs>
+    <clipPath id="fv-clip"><circle cx="32" cy="32" r="27"/></clipPath>
+    <linearGradient id="fv-sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#177a8c"/>
+      <stop offset="48%" stop-color="#ffba42"/>
+      <stop offset="100%" stop-color="#fff0a6"/>
+    </linearGradient>
+  </defs>
+  <circle cx="32" cy="32" r="31" fill="#063524"/>
+  <circle cx="32" cy="32" r="29" fill="none" stroke="#f5a623" stroke-width="2"/>
+  <g clip-path="url(#fv-clip)">
+    <rect x="4" y="4" width="56" height="56" fill="url(#fv-sky)"/>
+    <circle cx="32" cy="29" r="10.5" fill="#fff4bd"/>
+    <path d="M2 39 L15 26 L25 33 L32 25 L43 34 L53 26 L62 39 L62 62 L2 62 Z" fill="#0f6445"/>
+    <path d="M2 44 Q20 35 32 39 T62 42 L62 62 L2 62 Z" fill="#063524"/>
+    <path d="M30.5 39 C28 45, 22 49, 25 53 C28 57, 16 61, 14 63 L48 63 C46 58, 37 55, 35 51 C33 47, 34 43, 33.5 39 Z" fill="#fff3d1"/>
+    <path d="M32 40 C31 45, 28 49, 30 53 C32 56, 30 60, 29 63" fill="none" stroke="#d4622a" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="3.5 3.5"/>
   </g>
-  <circle cx="32" cy="32" r="30" fill="none" stroke="#eeb126" stroke-width="2"/>
 </svg>

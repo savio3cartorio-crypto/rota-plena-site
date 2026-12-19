@@ -20,18 +20,22 @@ export const metadata: Metadata = {
     title: "Rota Plena — A estrada começa perto",
     description: SITE_DESCRIPTION,
     url: SITE_URL,
-    images: [{ url: "/assets/visual/caraiva-estrada-liberdade-capa.jpg", width: 1600, height: 900, alt: "Nascer do sol na estrada, visto de dentro do carro, a caminho de Caraíva" }],
+    images: [{ url: "/assets/visual/hero-vida-livre-og.jpg", width: 1200, height: 630, alt: "Nascer do sol sobre a Serra da Mantiqueira com carro preparado para acampar e duas cadeiras de frente para o vale" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "Rota Plena — A estrada começa perto",
     description: SITE_DESCRIPTION,
-    images: ["/assets/visual/caraiva-estrada-liberdade-capa.jpg"],
+    images: ["/assets/visual/hero-vida-livre-og.jpg"],
   },
   robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 } },
   icons: {
-    icon: "/favicon.svg",
+    icon: [
+      { url: "/favicon.svg", type: "image/svg+xml" },
+      { url: "/rota-plena-logo-128.webp", type: "image/webp" },
+    ],
     shortcut: "/favicon.svg",
+    apple: "/rota-plena-logo-320.webp",
   },
 };
 
@@ -56,6 +60,7 @@ export default function RootLayout({
                   url: SITE_URL,
                   logo: { "@type": "ImageObject", url: absoluteUrl("/rota-plena-logo.png") },
                   founder: { "@type": "Person", name: "Sávio Antonio Americano" },
+                  sameAs: ["https://www.instagram.com/rota_plena"],
                 },
                 {
                   "@type": "WebSite",

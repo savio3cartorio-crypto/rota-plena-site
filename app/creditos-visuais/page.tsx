@@ -10,29 +10,38 @@ export const metadata: Metadata = {
 
 const realImages = [
   {
-    use: "Estrada e planejamento",
-    description: "Rodovia BR-267 em Aiuruoca, Minas Gerais",
-    author: "Py4nf",
+    use: "Diário de estrada · Caraíva 2024",
+    description: "Nascer do sol na estrada e fim de tarde no rio Caraíva (BA)",
+    author: "Sávio Antonio Americano",
+    license: "Acervo pessoal autoral do Rota Plena",
+    source: "/diario/",
+    internal: true,
+  },
+  {
+    use: "Acervo histórico (domínio público / CC0)",
+    description: "Rodovia BR-267 em Aiuruoca (MG) e vista de Tabuleiro (MG) — Py4nf",
+    author: "Py4nf (Wikimedia Commons)",
     license: "Domínio público",
     source: "https://commons.wikimedia.org/wiki/File:Rodovia_br267_aiuruoca.jpg",
+    internal: false,
   },
   {
-    use: "Território e manifesto",
-    description: "Vista de Tabuleiro, Minas Gerais, próxima à MG-133",
-    author: "Py4nf",
-    license: "Domínio público",
-    source: "https://commons.wikimedia.org/wiki/File:Tabuleiro_mg.jpg",
-  },
-  {
-    use: "Camping e pernoite",
+    use: "Acervo histórico (CC0)",
     description: "Camping com veículos, barracas e montanha",
-    author: "Lex Sirikiat",
+    author: "Lex Sirikiat (Wikimedia Commons / Unsplash)",
     license: "CC0 1.0 — dedicação ao domínio público",
     source: "https://commons.wikimedia.org/wiki/File:Campground_with_cars_and_tents_(Unsplash).jpg",
+    internal: false,
   },
 ];
 
 const createdImages = [
+  ["Emblema Rota Plena", "Logotipo circular com serra, araucárias, estrada, mar e motorhome"],
+  ["Hero Vida Livre", "Abertura da página inicial e imagem de compartilhamento (OG)"],
+  ["Serra da Mantiqueira", "Estrada cênica e motorhome ao nascer do sol"],
+  ["Painel de Acampamento", "Barraca iluminada e SUV ao entardecer na serra"],
+  ["Vale do Paraíba", "Estrada rural ao amanhecer e car camping no mirante"],
+  ["Litoral Norte", "Estrada costeira e Mata Atlântica encontrando o mar"],
   ["Car camping", "Capa do guia e destaques editoriais"],
   ["Preparação", "Aprenda, ferramentas e documentos offline"],
   ["Comunidade e diário", "Convivência, memória e vida sobre rodas"],
@@ -45,15 +54,15 @@ export default function VisualCreditsPage() {
       <header><p className="eyebrow dark">TRANSPARÊNCIA EDITORIAL</p><h1>Créditos visuais</h1><p>Origem, licença e finalidade das imagens utilizadas pelo Rota Plena.</p></header>
       <section>
         <h2>Nossa política de imagens</h2>
-        <p>Fotografias reais são utilizadas somente quando a origem e a licença podem ser registradas. Evitamos pessoas identificáveis, placas legíveis e marcas em destaque. Quando uma cena editorial não pode ser obtida com segurança jurídica e coerência visual, criamos uma imagem específica para o portal.</p>
+        <p>Fotografias reais de lugares são utilizadas quando próprias (selo “Eu fui”) ou quando a origem e a licença podem ser registradas. Cenas editoriais de capa, identidade visual e ambientação podem ser criadas com inteligência artificial sob direção do Rota Plena — sempre com transparência.</p>
       </section>
       <section>
         <h2>Fotografias reais</h2>
-        <div className="visual-credit-grid">{realImages.map((image) => <article key={image.source}><small>{image.use}</small><h3>{image.description}</h3><p>Autor: {image.author}<br />Licença: {image.license}</p><a href={image.source} target="_blank" rel="noreferrer">Consultar arquivo e licença →</a></article>)}</div>
+        <div className="visual-credit-grid">{realImages.map((image) => <article key={image.use}><small>{image.use}</small><h3>{image.description}</h3><p>Autor: {image.author}<br />Licença: {image.license}</p>{image.internal ? <a href={image.source}>Ver no Diário de estrada →</a> : <a href={image.source} target="_blank" rel="noreferrer">Consultar arquivo e licença →</a>}</article>)}</div>
       </section>
       <section>
-        <h2>Imagens criadas para o Rota Plena</h2>
-        <p>As cenas abaixo foram geradas com inteligência artificial sob direção editorial do Rota Plena. Não representam um lugar, pessoa, empresa ou veículo específico e não devem ser interpretadas como registro geográfico ou recomendação de equipamento.</p>
+        <h2>Identidade visual e imagens criadas para o Rota Plena</h2>
+        <p>As cenas abaixo foram geradas com inteligência artificial sob direção editorial do Rota Plena. Não representam uma pessoa, empresa, placa ou registro geográfico específico — têm caráter ilustrativo e inspiracional.</p>
         <div className="visual-credit-grid generated">{createdImages.map(([title, use]) => <article key={title}><small>IMAGEM AUTORAL ASSISTIDA POR IA</small><h3>{title}</h3><p>{use}</p></article>)}</div>
       </section>
       <section>

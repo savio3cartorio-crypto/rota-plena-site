@@ -786,7 +786,7 @@ export const articles: Article[] = [
     date: "29 de julho de 2026",
     reading: "6 min",
     imagePosition: "center 62%",
-    coverUrl: "/assets/visual/tabuleiro-mg-public-domain.webp",
+    coverUrl: "/assets/visual/vida-livre-vale.webp",
     content: [
       { paragraphs: ["Durante muito tempo aprendemos a medir a vida pelo quanto conseguimos acumular, cumprir e alcançar. A estrada propõe outra medida: o quanto conseguimos estar presentes.", "Viajar sobre rodas não elimina preocupações nem transforma todo amanhecer em fotografia perfeita. Há imprevistos, cansaço, manutenção, chuva e decisões difíceis. Mas há também uma qualidade de atenção que a rotina frequentemente nos toma."] },
       { heading: "Liberdade com responsabilidade", paragraphs: ["Liberdade não é seguir sem preparo. É poder escolher porque conhecemos o caminho, os limites do veículo, os recursos disponíveis e o impacto das nossas decisões.", "No Rota Plena, a estrada nunca será tratada como cenário vazio. Ela atravessa cidades, comunidades, propriedades, áreas de preservação e histórias. Viajar bem também é respeitar quem já estava ali."] },
@@ -801,7 +801,7 @@ export const articles: Article[] = [
     date: "27 de julho de 2026",
     reading: "9 min",
     imagePosition: "center 48%",
-    coverUrl: "/assets/visual/camping-real-cc0.webp",
+    coverUrl: "/assets/visual/acampamento-serra-dourado.webp",
     content: [
       { paragraphs: ["A melhor primeira viagem não é a mais longa. É aquela que permite aprender sem transformar cada dúvida em urgência. Escolha um destino próximo, com chegada durante o dia e estrutura conhecida.", "Faça uma revisão do veículo e teste, ainda em casa, tudo que pretende usar: abastecimento de água, bomba, energia, gás, geladeira, iluminação, banheiro e fechamento de portas e janelas."] },
       { heading: "Documentos e segurança", paragraphs: ["Confira habilitação compatível, documentação do veículo e do reboque, seguro, contatos de assistência e regras dos locais de parada. Compartilhe seu roteiro com alguém de confiança.", "Pneus, estepe, calibragem, ferramentas básicas e itens de sinalização merecem atenção antes de utensílios e decoração. Segurança essencial nunca é detalhe."] },
@@ -816,7 +816,7 @@ export const articles: Article[] = [
     date: "25 de julho de 2026",
     reading: "7 min",
     imagePosition: "78% center",
-    coverUrl: "/assets/visual/camping-real-cc0.webp",
+    coverUrl: "/assets/visual/acampamento-serra-dourado.webp",
     content: [
       { paragraphs: ["Avaliações ajudam, mas envelhecem. Um bom pernoite precisa ser analisado no contexto da sua viagem, do tamanho do conjunto, do horário de chegada, do clima e de quem está com você.", "Comece pelo acesso: tipo de piso, largura, inclinação, altura livre, possibilidade de manobra e saída. Um local agradável pode ser inadequado para um veículo maior."] },
       { heading: "Leia o entorno", paragraphs: ["Observe iluminação, movimento, sinal de celular, proximidade de apoio e regras informadas pelo responsável. Em áreas públicas, confirme se a permanência é permitida. Em propriedade privada, peça autorização.", "Nunca trate localização compartilhada pela comunidade como garantia permanente. Condições mudam e a decisão final é sempre de quem está viajando."] },
@@ -831,7 +831,7 @@ export const articles: Article[] = [
     date: "22 de julho de 2026",
     reading: "5 min",
     imagePosition: "center",
-    coverUrl: "/assets/visual/estrada-aiuruoca-public-domain.webp",
+    coverUrl: "/assets/visual/estrada-mantiqueira-viva.webp",
     content: [
       { paragraphs: ["Há uma ansiedade silenciosa em transformar a viagem numa coleção de destinos. Quantos lugares, quantos quilômetros, quantas fotografias. Mas a estrada não precisa ser vencida.", "Ir devagar permite conhecer a feira pequena, conversar com quem cuida do camping, esperar a chuva passar e mudar o roteiro porque o lugar pediu mais um dia."] },
       { heading: "Um ritmo possível", paragraphs: ["Reduzir a pressa também reduz desgaste, consumo e decisões tomadas no limite. O planejamento fica mais humano quando inclui pausas verdadeiras.", "Não existe ritmo correto para todos. Existe o ritmo que preserva a alegria, a segurança e a convivência de quem viaja junto."] },
