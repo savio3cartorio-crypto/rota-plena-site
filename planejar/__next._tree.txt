@@ -1,7 +1,7 @@
 :HL["/_next/static/chunks/0e8_l3wqpzyfa.css","style"]
-:HL["/_next/static/chunks/0rpx72o~pizj2.css","style"]
+:HL["/_next/static/chunks/0tpftno.aer23.css","style"]
 :HL["/_next/static/media/03bda585a99c6450-s.p.0new3jgo7k3~g.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 :HL["/_next/static/media/3c7c6164b2587822-s.p.04cznw9qk.tsh.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 :HL["/_next/static/media/fba5a26ea33df6a3-s.p.0eehd8tgys7nv.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 :HL["/rota-plena-logo-128.webp","image"]
-0:{"tree":{"name":"","param":null,"prefetchHints":16,"slots":{"children":{"name":"planejar","param":null,"prefetchHints":0,"slots":{"children":{"name":"__PAGE__","param":null,"prefetchHints":0,"slots":null}}}}},"staleTime":300,"buildId":"Koslquq5dVat_ZfdTpX9a"}
+0:{"tree":{"name":"","param":null,"prefetchHints":16,"slots":{"children":{"name":"planejar","param":null,"prefetchHints":0,"slots":{"children":{"name":"__PAGE__","param":null,"prefetchHints":0,"slots":null}}}}},"staleTime":300,"buildId":"oSctS-s48TVKINHP721bh"}
