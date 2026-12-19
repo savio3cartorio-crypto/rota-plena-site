@@ -1,8 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Papa from "papaparse";
 import type { LayerGroup, Map as LeafletMap, Polyline } from "leaflet";
+import { findCamerasForRoute, telHref } from "../data/cameras";
 import {
   buildRouteSuggestions,
   suggestionKindMeta,
@@ -191,6 +193,10 @@ export default function RoutePlanner() {
   const liters = consumption > 0 ? distance / consumption : 0;
   const fuelCost = liters * fuelPrice;
   const suggestedDays = Math.max(1, Math.ceil(distance / (profile === "Descoberta" ? 250 : profile === "Essencial" ? 500 : 350)));
+  const routeCameras = useMemo(() => {
+    if (!route) return [];
+    return findCamerasForRoute([origin, ...stops, destination, ...route.points.map((p) => p.label)]);
+  }, [route, origin, stops, destination]);
 
   const routeName = useMemo(
     () => `${origin || "Origem"} — ${destination || "Destino"}`,
@@ -693,6 +699,29 @@ export default function RoutePlanner() {
             <span>Custo estimado<b>{fuelCost.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</b></span>
             <span>Ritmo sugerido<b>{suggestedDays} {suggestedDays === 1 ? "dia" : "dias"}</b></span>
           </div>
+          {routeCameras.length > 0 && (
+            <section className="route-cameras-strip" aria-label="Câmeras e apoio do caminho">
+              <header>
+                <div>
+                  <p className="eyebrow dark">ANTES DE SAIR</p>
+                  <h3>Câmeras e 0800 deste caminho</h3>
+                </div>
+                <Link href="/cameras/">Ver todas as câmeras →</Link>
+              </header>
+              <div>
+                {routeCameras.map((cam) => (
+                  <article key={cam.id}>
+                    <strong>{cam.name}</strong>
+                    <small>{cam.sourceLabel}</small>
+                    <nav>
+                      <a href={cam.url} target="_blank" rel="noopener noreferrer">Abrir câmera ↗</a>
+                      {cam.emergencyPhone && <a className="phone" href={telHref(cam.emergencyPhone)}>{cam.emergencyPhone}</a>}
+                    </nav>
+                  </article>
+                ))}
+              </div>
+            </section>
+          )}
           <div className="route-downloads">
             <div>
               <p className="eyebrow dark">LEVE A ROTA COM VOCÊ</p>

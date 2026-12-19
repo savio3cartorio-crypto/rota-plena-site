@@ -425,6 +425,7 @@ export default function WeekendPanel() {
         <a href="#clima">Clima ao vivo</a>
         <a href="#sugestoes">Destinos perto</a>
         <a href="#caderno">Caderno pessoal</a>
+        <Link href="/cameras/">Câmeras ao vivo</Link>
         <Link href="/planejar/">Planejador de rotas →</Link>
       </nav>
 
@@ -508,6 +509,12 @@ export default function WeekendPanel() {
                       );
                     })}
                   </ol>
+                  <Link
+                    className="wk-cam-link print-hide"
+                    href={`/cameras/?corredor=${sw.spot.id === "campos" ? "serra" : sw.spot.id === "taubate" ? "vale" : "mar"}`}
+                  >
+                    Ver câmeras e estrada →
+                  </Link>
                 </article>
               );
             })}
