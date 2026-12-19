@@ -46,7 +46,7 @@ export default function RouteCatalog({ routes }: { routes: CuratedRoute[] }) {
     </div>
 
     <div className="route-catalog-toolbar">
-      <label><span>Buscar rota, cidade ou experiência</span><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Ex.: Ubatuba, café, serra, cachoeira..." /></label>
+      <label><span>Buscar rota, cidade ou experiência</span><input enterKeyHint="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Ex.: Ubatuba, café, serra, cachoeira..." /></label>
       <label><span>Território</span><select value={module} onChange={(event) => setModule(event.target.value)}><option value="todos">Todos os territórios</option>{modules.map((name) => <option key={name}>{name}</option>)}</select></label>
       <label><span>Nível operacional</span><select value={level} onChange={(event) => setLevel(event.target.value)}><option value="todos">Todos os níveis</option><option value="leve">Leve</option><option value="moderado">Moderado</option><option value="exigente">Exigente</option></select></label>
       <button type="button" onClick={surprise}>✦ Surpreenda-me</button>

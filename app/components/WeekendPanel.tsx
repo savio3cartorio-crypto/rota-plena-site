@@ -135,11 +135,13 @@ function plannerUrl(destination: string): string {
   return `/planejar/?${params.toString()}`;
 }
 
-function formatDayShort(iso: string): { dow: string; date: string } {
+function formatDayShort(iso: string): { dow: string; date: string; isWeekend: boolean } {
   const d = new Date(`${iso}T12:00:00`);
+  const day = d.getDay();
   return {
     dow: d.toLocaleDateString("pt-BR", { weekday: "short" }).replace(".", ""),
     date: d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" }),
+    isWeekend: day === 0 || day === 6,
   };
 }
 
@@ -497,7 +499,7 @@ export default function WeekendPanel() {
                     {sw.days.map((d) => {
                       const f = formatDayShort(d.date);
                       return (
-                        <li key={d.date}>
+                        <li key={d.date} className={f.isWeekend ? "is-weekend" : undefined}>
                           <span className="dow">{f.dow}</span>
                           <span className="date">{f.date}</span>
                           <span className="range">{d.min}°/{d.max}°</span>
@@ -587,7 +589,7 @@ export default function WeekendPanel() {
             className={activeTab === "lista" ? "active" : ""}
             onClick={() => setActiveTab("lista")}
           >
-            Minha lista <span>{state.wishlist.length}</span>
+            <em className="wk-tab-full">Minha lista</em><em className="wk-tab-short">Lista</em> <span>{state.wishlist.length}</span>
           </button>
           <button
             type="button"
@@ -596,7 +598,7 @@ export default function WeekendPanel() {
             className={activeTab === "diario" ? "active" : ""}
             onClick={() => setActiveTab("diario")}
           >
-            Diário de saídas <span>{state.trips.length}</span>
+            <em className="wk-tab-full">Diário de saídas</em><em className="wk-tab-short">Diário</em> <span>{state.trips.length}</span>
           </button>
           <button
             type="button"
@@ -605,7 +607,7 @@ export default function WeekendPanel() {
             className={activeTab === "checklist" ? "active" : ""}
             onClick={() => setActiveTab("checklist")}
           >
-            Checklist <span>{doneCount}/{state.checklist.length}</span>
+            <em className="wk-tab-full">Checklist</em><em className="wk-tab-short">Checklist</em> <span>{doneCount}/{state.checklist.length}</span>
           </button>
         </div>
 

@@ -218,7 +218,7 @@ export default function MapExplorer({ compact = false }: { compact?: boolean }) 
       <aside className="map-sidebar">
         <div className="map-search">
           <label htmlFor={compact ? "home-map-search" : "map-search"}>Onde você quer parar?</label>
-          <div><span>⌕</span><input id={compact ? "home-map-search" : "map-search"} value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Cidade, estado ou nome do local" /></div>
+          <div><span>⌕</span><input id={compact ? "home-map-search" : "map-search"} enterKeyHint="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Cidade, estado ou nome do local" />{query && <button type="button" className="map-search-clear" onClick={() => setQuery("")} aria-label="Limpar busca">×</button>}</div>
         </div>
         <button
           type="button"
@@ -235,6 +235,7 @@ export default function MapExplorer({ compact = false }: { compact?: boolean }) 
           </div>
           <p className="visited-toggle">✓ Todos os lugares deste mapa foram visitados pelo Rota Plena.</p>
           <div className="map-result-count"><b>{filtered.length.toLocaleString("pt-BR")}</b><span>pontos encontrados na base Rota Plena</span></div>
+          <div className="map-legend-inline" aria-label="Legenda das cores"><span><i className="map-dot camping-rv" /> Camping/RV</span><span><i className="map-dot natureza" /> Natureza</span><span><i className="map-dot cultura" /> Cultura</span><span><i className="map-dot apoio" /> Apoio</span></div>
           {filteredResult.expanded && <p className="map-search-note">Não havia correspondência exata. Exibimos os pontos da localidade principal.</p>}
           {places.length > 0 && filtered.length === 0 && <div className="map-empty-state" role="status"><b>Nenhum ponto encontrado com esses filtros.</b><p>Tente pesquisar somente pela cidade ou pelo bairro, ou remova um dos filtros selecionados.</p><button type="button" onClick={() => { setQuery(""); setCategory("todos"); setOnlyVisited(false); }}>Limpar busca e filtros</button></div>}
         </div>
@@ -266,9 +267,9 @@ export default function MapExplorer({ compact = false }: { compact?: boolean }) 
         <footer>
           <a href={`https://www.google.com/maps?q=${selected.latitude},${selected.longitude}`} target="_blank" rel="noreferrer">Abrir rota →</a>
           {findValeCity(selected.cidade)
-            ? <a href={`/destinos/vale-do-paraiba#${findValeCity(selected.cidade)!.slug}`}>Conhecer a cidade</a>
+            ? <a href={`/destinos/vale-do-paraiba/#${findValeCity(selected.cidade)!.slug}`}>Conhecer a cidade</a>
             : findSulMinasCity(selected.cidade)
-              ? <a href={`/destinos/sul-de-minas#${findSulMinasCity(selected.cidade)!.slug}`}>Conhecer a cidade</a>
+              ? <a href={`/destinos/sul-de-minas/#${findSulMinasCity(selected.cidade)!.slug}`}>Conhecer a cidade</a>
               : null}
           <a href="mailto:savio@rotaplena.com.br?subject=Rota%20Plena%20-%20sugest%C3%A3o%20de%20atualiza%C3%A7%C3%A3o">Sugerir correção</a>
           {selected.link_referencia?.startsWith("http") && <a href={selected.link_referencia} target="_blank" rel="noreferrer">Ver fonte</a>}

@@ -80,6 +80,7 @@ const interestOptions: Array<{ id: SuggestionKind; label: string; symbol: string
 
 export default function RoutePlanner() {
   const mapNode = useRef<HTMLDivElement>(null);
+  const mapSectionRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<LeafletMap | null>(null);
   const routeLayerRef = useRef<Polyline | null>(null);
   const markerLayerRef = useRef<LayerGroup | null>(null);
@@ -254,7 +255,13 @@ export default function RoutePlanner() {
       params.set("origem", origin);
       params.set("destino", destination);
       stops.filter(Boolean).forEach((stop) => params.append("parada", stop));
-      window.history.replaceState(null, "", `/planejar?${params.toString()}`);
+      window.history.replaceState(null, "", `/planejar/?${params.toString()}`);
+
+      if (window.innerWidth <= 900) {
+        window.setTimeout(() => {
+          mapSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+        }, 120);
+      }
     } catch (error) {
       setRoute(null);
       setStatus(error instanceof Error ? error.message : "Não foi possível traçar a rota.");
@@ -659,8 +666,8 @@ export default function RoutePlanner() {
           <label>Estilo da rota<select value={profile} onChange={(event) => setProfile(event.target.value)}><option>Essencial</option><option>Equilibrada</option><option>Descoberta</option></select></label>
           <label>Desvio máximo<select value={maxDetour} onChange={(event) => setMaxDetour(Number(event.target.value))}><option value={5}>Até 5 km</option><option value={15}>Até 15 km</option><option value={25}>Até 25 km</option></select></label>
           <label>Faixa de alimentação<select value={foodBudget} onChange={(event) => setFoodBudget(event.target.value)}><option value="tanto-faz">Todas as faixas</option><option value="economica">Econômica</option><option value="moderada">Moderada</option><option value="especial">Experiência especial</option></select></label>
-          <label>Consumo (km/l)<input type="number" min="0.1" step="0.1" value={consumption} onChange={(event) => setConsumption(Number(event.target.value))} /></label>
-          <label>Combustível (R$/l)<input type="number" min="0" step="0.01" value={fuelPrice} onChange={(event) => setFuelPrice(Number(event.target.value))} /></label>
+          <label>Consumo (km/l)<input type="number" inputMode="decimal" min="0.1" step="0.1" value={consumption} onChange={(event) => setConsumption(Number(event.target.value))} /></label>
+          <label>Combustível (R$/l)<input type="number" inputMode="decimal" min="0" step="0.01" value={fuelPrice} onChange={(event) => setFuelPrice(Number(event.target.value))} /></label>
         </div>
         <fieldset className="route-interest-options">
           <legend>O que deseja encontrar pelo caminho?</legend>
@@ -672,7 +679,7 @@ export default function RoutePlanner() {
         <p className="route-privacy">Privacidade: a rota não é salva pelo Rota Plena. Os endereços pesquisados ficam armazenados somente neste dispositivo para reduzir consultas repetidas aos serviços abertos de mapas.</p>
       </div>
 
-      <div className="route-builder-map">
+      <div className="route-builder-map" ref={mapSectionRef}>
         <div className="route-live-map" ref={mapNode} aria-label="Mapa da rota planejada" />
         {!route && <div className="route-map-empty"><span>⌖</span><b>Seu caminho aparecerá aqui</b><small>Informe a origem e o destino para começar.</small></div>}
       </div>
@@ -695,11 +702,11 @@ export default function RoutePlanner() {
             <div className="download-menu">
               <button className="button button-primary" type="button" onClick={() => setDownloadOpen((current) => !current)}>Baixar a rota <span>⌄</span></button>
               {downloadOpen && <div>
-                <button type="button" onClick={exportPdf}><b>PDF</b><span>Guia visual para imprimir</span></button>
-                <button type="button" onClick={exportGpx}><b>GPX</b><span>Navegadores e apps de rota</span></button>
-                <button type="button" onClick={exportKml}><b>KML</b><span>Google Earth e mapas</span></button>
-                <button type="button" onClick={exportCsv}><b>CSV</b><span>Planilha de coordenadas</span></button>
-                <button type="button" onClick={exportGeoJson}><b>GeoJSON</b><span>Dados geográficos abertos</span></button>
+                <button type="button" onClick={() => { setDownloadOpen(false); void exportPdf(); }}><b>PDF</b><span>Guia visual para imprimir</span></button>
+                <button type="button" onClick={() => { setDownloadOpen(false); exportGpx(); }}><b>GPX</b><span>Navegadores e apps de rota</span></button>
+                <button type="button" onClick={() => { setDownloadOpen(false); exportKml(); }}><b>KML</b><span>Google Earth e mapas</span></button>
+                <button type="button" onClick={() => { setDownloadOpen(false); exportCsv(); }}><b>CSV</b><span>Planilha de coordenadas</span></button>
+                <button type="button" onClick={() => { setDownloadOpen(false); exportGeoJson(); }}><b>GeoJSON</b><span>Dados geográficos abertos</span></button>
               </div>}
             </div>
           </div>
