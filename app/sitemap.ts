@@ -13,13 +13,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     .filter((value): value is string => Boolean(value))
     .map((value) => new Date(value).getTime());
   const latestContentDate = articleDates.length ? new Date(Math.max(...articleDates)) : new Date("2026-10-25");
-  const publicRoutes = ["", "/comecar", "/fim-de-semana", "/cameras", "/destinos", "/destinos/vale-do-paraiba", "/destinos/sul-de-minas", "/rotas", "/diario", "/mapa", "/ferramentas", "/planejar", "/sobre", "/creditos-visuais", "/privacidade", "/termos", "/cookies"];
+  const publicRoutes = ["", "/comecar", "/fim-de-semana", "/cameras", "/depoimentos", "/destinos", "/destinos/vale-do-paraiba", "/destinos/sul-de-minas", "/rotas", "/diario", "/mapa", "/ferramentas", "/planejar", "/sobre", "/creditos-visuais", "/privacidade", "/termos", "/cookies"];
   return [
     ...publicRoutes.map((route) => ({
       url: absoluteUrl(route || "/"),
-      lastModified: route === "" || route === "/diario" || route === "/comecar" || route === "/fim-de-semana" || route === "/cameras" ? latestContentDate : new Date("2026-10-25"),
-      changeFrequency: route === "" || route === "/diario" || route === "/comecar" || route === "/fim-de-semana" || route === "/cameras" ? "weekly" as const : "monthly" as const,
-      priority: route === "" ? 1 : route === "/fim-de-semana" || route === "/cameras" ? .8 : .7,
+      lastModified: route === "" || route === "/diario" || route === "/comecar" || route === "/fim-de-semana" || route === "/cameras" || route === "/depoimentos" ? latestContentDate : new Date("2026-10-25"),
+      changeFrequency: route === "" || route === "/diario" || route === "/comecar" || route === "/fim-de-semana" || route === "/cameras" || route === "/depoimentos" ? "weekly" as const : "monthly" as const,
+      priority: route === "" ? 1 : route === "/fim-de-semana" || route === "/cameras" || route === "/depoimentos" ? .8 : .7,
     })),
     ...publishedRoutes.map((route) => ({ url: absoluteUrl(`/rotas/${route.slug}`), lastModified: new Date("2026-08-03"), changeFrequency: "monthly" as const, priority: route.maturity === "com-alertas" ? .78 : .62 })),
     ...articles.map((article) => ({

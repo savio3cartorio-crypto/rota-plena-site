@@ -18,7 +18,7 @@ export function PortalHeader() {
     <>
       <div className="utility-bar">
         <span>A estrada começa perto. Eu fui antes, e te mostro como.</span>
-        <div><Link href="/fim-de-semana/">Painel de Acampamento</Link><Link href="/cameras/">Câmeras ao vivo</Link><Link href="/mapa/">Lugares por onde passei</Link><Link href="/sobre/#newsletter">Receber por e-mail</Link><a href={mailto("Contato pelo site")}>Contato</a></div>
+        <div><Link href="/fim-de-semana/">Painel de Acampamento</Link><Link href="/cameras/">Câmeras ao vivo</Link><Link href="/depoimentos/">Depoimentos</Link><Link href="/minha-conta/">Minha conta</Link><Link href="/mapa/">Lugares por onde passei</Link><a href={mailto("Contato pelo site")}>Contato</a></div>
       </div>
       <header className="portal-header">
         <Link className="portal-brand" href="/" aria-label="Rota Plena — início">
@@ -47,7 +47,7 @@ export function PortalFooter() {
         </div>
         <div><b>Começar</b><Link href="/comecar/">Comece aqui</Link><Link href="/comecar/#guias">Guias práticos</Link><Link href="/ferramentas/">Checklist e ferramentas</Link><Link href="/planejar/">Planejador de rotas</Link></div>
         <div><b>Estrada</b><Link href="/fim-de-semana/">Painel de Acampamento</Link><Link href="/cameras/">Câmeras ao vivo</Link><Link href="/destinos/">Destinos</Link><Link href="/destinos/vale-do-paraiba/">Vale do Paraíba</Link><Link href="/destinos/sul-de-minas/">Mantiqueira e Sul de Minas</Link><Link href="/rotas/">Roteiros</Link><Link href="/mapa/">Lugares por onde passei</Link><Link href="/diario/">Diário de estrada</Link></div>
-        <div><b>Rota Plena</b><Link href="/sobre/">Sobre</Link><Link href="/sobre/#historia">Mande sua história</Link><a href="https://www.instagram.com/rota_plena" target="_blank" rel="noopener noreferrer">Instagram @rota_plena</a><a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a><Link href="/creditos-visuais/">Créditos visuais</Link><Link href="/privacidade/">Privacidade e LGPD</Link><Link href="/termos/">Termos de Uso</Link></div>
+        <div><b>Rota Plena</b><Link href="/sobre/">Sobre</Link><Link href="/depoimentos/">Depoimentos</Link><Link href="/minha-conta/">Minha conta</Link><Link href="/sobre/#historia">Mande sua história</Link><a href="https://www.instagram.com/rota_plena" target="_blank" rel="noopener noreferrer">Instagram @rota_plena</a><a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a><Link href="/creditos-visuais/">Créditos visuais</Link><Link href="/privacidade/">Privacidade e LGPD</Link><Link href="/termos/">Termos de Uso</Link></div>
       </div>
       <div className="portal-footer-bottom"><span>© 2026 Rota Plena — Sávio Antonio Americano · Taubaté, SP</span><span>Lugares visitados, informação com data, sem anúncios.</span></div>
     </footer>

@@ -32,7 +32,7 @@ export default async function DiarioPage() {
 
     <section className="rp-section" id="historia">
       <p className="rp-quote">“Não escrevo a partir de uma estrada perfeita. Escrevo enquanto construo a possibilidade de percorrê-la.”</p>
-      <p className="rp-signature">Também tem uma história de estrada para contar? Escreva para mim. Com a sua autorização, ela pode ser publicada aqui. <a href={mailto("minha história de estrada")}>Mandar minha história →</a></p>
+      <p className="rp-signature">Quer guardar seu próprio diário de bordo ou enviar um depoimento? <Link href="/minha-conta/">Abrir minha conta →</Link> · <Link href="/depoimentos/">Ver mural da comunidade →</Link> · <a href={mailto("minha história de estrada")}>Mandar por e-mail</a></p>
     </section>
   </PortalPage>;
 }

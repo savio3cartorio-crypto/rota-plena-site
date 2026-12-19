@@ -14,6 +14,8 @@ const menuLinks = [
   { href: "/mapa/", label: "Lugares por onde passei", icon: "⌖" },
   { href: "/ferramentas/", label: "Ferramentas", icon: "✓" },
   { href: "/planejar/", label: "Planejador de rotas", icon: "↝" },
+  { href: "/depoimentos/", label: "Depoimentos", icon: "❝" },
+  { href: "/minha-conta/", label: "Minha conta", icon: "☺" },
   { href: "/sobre/", label: "Sobre e contato", icon: "○" },
 ];
 
