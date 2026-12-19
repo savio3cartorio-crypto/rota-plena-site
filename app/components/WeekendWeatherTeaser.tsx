@@ -28,11 +28,11 @@ export default function WeekendWeatherTeaser() {
     <section className="rp-section rp-weekend-teaser">
       <div className="portal-section-head">
         <div>
-          <p className="eyebrow dark">CLIMA DA ROTA · AO VIVO</p>
+          <p className="eyebrow dark">PAINEL DE ACAMPAMENTO · CLIMA AO VIVO</p>
           <h2>O céu do próximo fim de semana.</h2>
-          <p>Vale, serra ou litoral? Compare Taubaté, Campos do Jordão, São Luiz do Paraitinga e Ubatuba antes de decidir o caminho.</p>
+          <p>Vale, serra ou litoral? Compare Taubaté, Campos do Jordão, São Luiz do Paraitinga e Ubatuba e abra seu caderno de lista, diário e checklist.</p>
         </div>
-        <Link href="/fim-de-semana/">Abrir clima e caderno →</Link>
+        <Link className="rp-wt-cta" href="/fim-de-semana/">Abrir Painel de Acampamento →</Link>
       </div>
 
       {verdict ? (
@@ -73,7 +73,7 @@ export default function WeekendWeatherTeaser() {
               ? "A previsão ao vivo está indisponível agora, mas você já pode acessar a lista de destinos, o diário pessoal e o checklist de acampamento."
               : "Consultando o céu de Taubaté, Campos do Jordão, São Luiz do Paraitinga e Ubatuba…"}
           </p>
-          <Link className="text-link" href="/fim-de-semana/">Abrir o painel do fim de semana →</Link>
+          <Link className="text-link" href="/fim-de-semana/">Abrir Painel de Acampamento →</Link>
         </div>
       )}
 

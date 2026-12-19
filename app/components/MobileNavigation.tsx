@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 
 const menuLinks = [
   { href: "/comecar/", label: "Comece aqui", icon: "①" },
-  { href: "/fim-de-semana/", label: "Fim de semana e clima", icon: "☀" },
+  { href: "/fim-de-semana/", label: "Painel de Acampamento", icon: "☀" },
   { href: "/destinos/", label: "Destinos", icon: "◈" },
   { href: "/rotas/", label: "Roteiros", icon: "↟" },
   { href: "/diario/", label: "Diário de estrada", icon: "✎" },

@@ -28,6 +28,7 @@ export default async function Home() {
           <p>Guias para a primeira viagem com o carro que você já tem, lugares que eu visitei de verdade e relatos sobre o que a estrada ensina.</p>
           <div className="rp-hero-actions">
             <Link className="button button-primary" href="/comecar/">Quero começar <span>→</span></Link>
+            <Link className="button button-ghost" href="/fim-de-semana/">Painel de Acampamento</Link>
             <Link className="button button-ghost" href="/diario/">Ler o Diário de estrada</Link>
           </div>
         </div>
