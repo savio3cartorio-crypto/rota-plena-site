@@ -1,0 +1,94 @@
+name: Build e Publicação (Rota Plena)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: deploy-rota-plena
+  cancel-in-progress: false
+
+jobs:
+  build-and-publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Gerar site estático (Next.js export)
+        run: |
+          rm -rf out .next
+          npx next build
+          test -f out/index.html
+          test -f out/.htaccess
+
+      - name: Atualizar branches publicado e pacote
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHORT_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          REMOTE_URL="https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git"
+          SHORT="${SHORT_SHA:0:7}"
+          STAMP="$(date -u '+%Y-%m-%d %H:%M UTC')"
+          TMP_PUB="$(mktemp -d)"
+          TMP_PKG="$(mktemp -d)"
+          trap 'rm -rf "$TMP_PUB" "$TMP_PKG"' EXIT
+
+          # 1) Branch publicado: arquivos estáticos prontos para public_html (Hostinger Auto Deployment)
+          if git ls-remote --exit-code --heads "$REMOTE_URL" publicado >/dev/null 2>&1; then
+            git clone --depth 1 --branch publicado "$REMOTE_URL" "$TMP_PUB"
+            find "$TMP_PUB" -mindepth 1 -maxdepth 1 ! -name '.git' -exec rm -rf {} +
+          else
+            git init -b publicado "$TMP_PUB"
+            git -C "$TMP_PUB" remote add origin "$REMOTE_URL"
+          fi
+          cp -a out/. "$TMP_PUB/"
+          (
+            cd "$TMP_PUB"
+            git add -A
+            if git diff --cached --quiet; then
+              echo "Branch publicado já está atualizado."
+            else
+              git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+                commit -m "Publicação automática: ${SHORT} (${STAMP})"
+              git push origin publicado
+              echo "Branch publicado atualizado."
+            fi
+          )
+
+          # 2) Branch pacote: site.zip (preservando LEIA.md)
+          if git ls-remote --exit-code --heads "$REMOTE_URL" pacote >/dev/null 2>&1; then
+            git clone --depth 1 --branch pacote "$REMOTE_URL" "$TMP_PKG"
+            rm -f "$TMP_PKG/site.zip"
+          else
+            git init -b pacote "$TMP_PKG"
+            git -C "$TMP_PKG" remote add origin "$REMOTE_URL"
+            echo "# Pacote" > "$TMP_PKG/LEIA.md"
+          fi
+          (cd out && zip -qr "$TMP_PKG/site.zip" .)
+          (
+            cd "$TMP_PKG"
+            git add -A
+            if git diff --cached --quiet; then
+              echo "Branch pacote já está atualizado."
+            else
+              git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+                commit -m "Pacote automático: ${SHORT} (${STAMP})"
+              git push origin pacote
+              echo "Branch pacote atualizado."
+            fi
+          )
