@@ -12,7 +12,6 @@ RewriteRule ^(.*)$ https://%1/$1 [R=301,L]
 # Endereços antigos (reestruturação de 25/10/2026)
 RewriteRule ^noticias(/.*)?$ /diario/ [R=301,L]
 RewriteRule ^comunidade/?$ /sobre/#historia [R=301,NE,L]
-RewriteRule ^depoimentos/?$ /sobre/#historia [R=301,NE,L]
 RewriteRule ^aprenda/?$ /comecar/#guias [R=301,NE,L]
 RewriteRule ^blog/?$ /comecar/#guias [R=301,NE,L]
 RewriteRule ^autor/?$ /diario/ [R=301,L]
