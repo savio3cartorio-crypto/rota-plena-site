@@ -1,12 +1,114 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Rota Plena">
-  <defs><clipPath id="c"><circle cx="32" cy="32" r="30"/></clipPath></defs>
-  <circle cx="32" cy="32" r="31" fill="#073d2a"/>
-  <g clip-path="url(#c)">
-    <circle cx="40" cy="26" r="8.5" fill="#eeb126"/>
-    <path d="M0 42 L15 29 L24 36 L35 25 L50 36 L64 30 L64 64 L0 64 Z" fill="#0d5a3d"/>
-    <path d="M0 47 L20 38 L36 44 L64 37 L64 64 L0 64 Z" fill="#14704c"/>
-    <path d="M23 64 L31 42 L33 42 L41 64 Z" fill="#f7f2e8"/>
-    <path d="M32 46 L32 49 M32 53 L32 57 M32 60 L32 64" stroke="#eeb126" stroke-width="1.6" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Rota Plena">
+  <defs>
+    <clipPath id="rp-clip">
+      <circle cx="64" cy="64" r="54"/>
+    </clipPath>
+    <linearGradient id="rp-ring" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#052e21"/>
+      <stop offset="50%" stop-color="#0e6447"/>
+      <stop offset="100%" stop-color="#052e21"/>
+    </linearGradient>
+    <linearGradient id="rp-sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#177a8c"/>
+      <stop offset="32%" stop-color="#35a1a6"/>
+      <stop offset="60%" stop-color="#ffba42"/>
+      <stop offset="100%" stop-color="#fff0a6"/>
+    </linearGradient>
+    <radialGradient id="rp-sun-glow" cx="50%" cy="56%" r="48%">
+      <stop offset="0%" stop-color="#fff7c2" stop-opacity="1"/>
+      <stop offset="38%" stop-color="#ffd166" stop-opacity="0.95"/>
+      <stop offset="72%" stop-color="#ff9933" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#ff9933" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="rp-mtn-far" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1f8560"/>
+      <stop offset="100%" stop-color="#0c5439"/>
+    </linearGradient>
+    <linearGradient id="rp-mtn-mid" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#136a49"/>
+      <stop offset="100%" stop-color="#073d2a"/>
+    </linearGradient>
+    <linearGradient id="rp-ground" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0b5539"/>
+      <stop offset="100%" stop-color="#04291d"/>
+    </linearGradient>
+    <linearGradient id="rp-road" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fff6db"/>
+      <stop offset="40%" stop-color="#f2e6c8"/>
+      <stop offset="100%" stop-color="#e1d3b0"/>
+    </linearGradient>
+    <linearGradient id="rp-gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffe07a"/>
+      <stop offset="50%" stop-color="#f5a623"/>
+      <stop offset="100%" stop-color="#d47d15"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Outer badge ring -->
+  <circle cx="64" cy="64" r="62" fill="url(#rp-ring)"/>
+  <circle cx="64" cy="64" r="59.5" fill="none" stroke="url(#rp-gold)" stroke-width="2.5"/>
+
+  <!-- Cardinal compass ticks -->
+  <g fill="#ffd166">
+    <polygon points="64,3 67,10 61,10"/>
+    <polygon points="64,125 67,118 61,118"/>
+    <polygon points="3,64 10,61 10,67"/>
+    <polygon points="125,64 118,61 118,67"/>
   </g>
-  <circle cx="32" cy="32" r="30" fill="none" stroke="#eeb126" stroke-width="2"/>
+
+  <!-- Inner vibrant scene -->
+  <g clip-path="url(#rp-clip)">
+    <!-- Vibrant sky -->
+    <rect x="8" y="8" width="112" height="112" fill="url(#rp-sky)"/>
+
+    <!-- Sun halo & rising disc -->
+    <circle cx="64" cy="62" r="42" fill="url(#rp-sun-glow)"/>
+    <circle cx="64" cy="60" r="19" fill="#ffe680"/>
+    <circle cx="64" cy="60" r="15" fill="#fff7cc"/>
+
+    <!-- Compass star glint -->
+    <path d="M64 20 L66.3 27.7 L74 30 L66.3 32.3 L64 40 L61.7 32.3 L54 30 L61.7 27.7 Z" fill="#fff8d6" opacity="0.95"/>
+
+    <!-- Far soaring bird silhouettes -->
+    <path d="M35 39 Q39 36 42 39 Q45 36 49 39" fill="none" stroke="#083d2b" stroke-width="1.8" stroke-linecap="round" opacity="0.72"/>
+    <path d="M81 35 Q84 32.5 86.5 35 Q89 32.5 92 35" fill="none" stroke="#083d2b" stroke-width="1.5" stroke-linecap="round" opacity="0.65"/>
+
+    <!-- Far mountain range (Serra da Mantiqueira) -->
+    <path d="M6 74 L26 52 L44 65 L64 49 L85 65 L103 53 L122 72 L122 122 L6 122 Z" fill="url(#rp-mtn-far)"/>
+    <!-- Golden sunlit ridge highlights -->
+    <path d="M26 52 L34 61 L26 60 Z" fill="#ffd166" opacity="0.4"/>
+    <path d="M64 49 L73 59 L63 59 Z" fill="#ffe28a" opacity="0.45"/>
+    <path d="M103 53 L109 61 L101 60 Z" fill="#ffd166" opacity="0.38"/>
+
+    <!-- Midground rolling hills -->
+    <path d="M6 80 Q32 64 58 75 T122 70 L122 122 L6 122 Z" fill="url(#rp-mtn-mid)"/>
+
+    <!-- Stylized Araucaria pine left -->
+    <g fill="#053021">
+      <rect x="27.2" y="61" width="2.2" height="19" rx="1"/>
+      <path d="M18 60 Q28.3 64 38.6 60 Q33 56.5 28.3 58 Q23.6 56.5 18 60 Z"/>
+      <path d="M21 66 Q28.3 68.5 35.6 66 Q32 64 28.3 65 Q24.6 64 21 66 Z"/>
+    </g>
+
+    <!-- Stylized Araucaria pine right -->
+    <g fill="#053021">
+      <rect x="97.5" y="59" width="2.4" height="22" rx="1"/>
+      <path d="M87 58 Q98.7 62.5 110.4 58 Q104.5 54.5 98.7 56 Q92.9 54.5 87 58 Z"/>
+      <path d="M90.5 64.5 Q98.7 67 106.9 64.5 Q102.8 62.5 98.7 63.5 Q94.6 62.5 90.5 64.5 Z"/>
+    </g>
+
+    <!-- Foreground dark emerald ground -->
+    <path d="M6 86 Q40 77 64 78 Q92 79 122 87 L122 122 L6 122 Z" fill="url(#rp-ground)"/>
+
+    <!-- Sweeping S-curve open road -->
+    <path d="M62 78 C58 84, 48 89, 52 96 C57 104, 30 112, 22 122 L88 122 C86 111, 70 104, 67 96 C64 89, 68 83, 66 78 Z" fill="url(#rp-road)"/>
+    <!-- Golden sunlit road shoulders -->
+    <path d="M62 78 C58 84, 48 89, 52 96 C57 104, 30 112, 22 122" fill="none" stroke="#f5a623" stroke-width="1.8" opacity="0.65"/>
+    <path d="M66 78 C68 83, 64 89, 67 96 C70 104, 86 111, 88 122" fill="none" stroke="#f5a623" stroke-width="1.8" opacity="0.65"/>
+    <!-- Animated-feel curving dashed centerline -->
+    <path d="M64 79 C63 85, 57 90, 59.5 96 C62 103, 56 112, 54 122" fill="none" stroke="#d4622a" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="5 6"/>
+  </g>
+
+  <!-- Crisp inner rim highlight -->
+  <circle cx="64" cy="64" r="54" fill="none" stroke="#fff6db" stroke-width="1.5" opacity="0.7"/>
 </svg>
