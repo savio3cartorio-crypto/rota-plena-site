@@ -57,8 +57,8 @@ export default function MobileNavigation() {
           ))}
         </nav>
         <div className="mobile-menu-legal">
-          <Link href="/privacidade" onClick={() => setOpen(false)}>Privacidade e LGPD</Link>
-          <Link href="/termos" onClick={() => setOpen(false)}>Termos de Uso</Link>
+          <Link href="/privacidade/" onClick={() => setOpen(false)}>Privacidade e LGPD</Link>
+          <Link href="/termos/" onClick={() => setOpen(false)}>Termos de Uso</Link>
         </div>
       </aside>}
 

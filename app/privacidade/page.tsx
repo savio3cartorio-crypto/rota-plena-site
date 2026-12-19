@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { PortalPage } from "../components/PortalChrome";
+import { absoluteUrl } from "../site-config";
 
 export const metadata: Metadata = {
   title: "Política de Privacidade",
   description: "Como o Rota Plena trata dados pessoais, armazenamento local e serviços de mapas, conforme a LGPD.",
+  alternates: { canonical: absoluteUrl("/privacidade") },
 };
 
 export default function PrivacyPage() {

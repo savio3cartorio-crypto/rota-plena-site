@@ -5,6 +5,8 @@ export type Article = {
   excerpt: string;
   date: string;
   reading: string;
+  publishedAtIso?: string;
+  updatedAtIso?: string;
   imagePosition: string;
   coverUrl?: string;
   authorName?: string;

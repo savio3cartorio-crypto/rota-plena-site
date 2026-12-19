@@ -1,9 +1,14 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { PortalFooter, PortalHeader } from "./components/PortalChrome";
 import { getPublishedArticles } from "../db/cms";
 import { getPublicDiaryEntries } from "../db/diaries";
 import { cronicaSlugs, primeirosPassosSlugs } from "./data/editorial";
-import { mailto } from "./site-config";
+import { absoluteUrl, mailto } from "./site-config";
+
+export const metadata: Metadata = {
+  alternates: { canonical: absoluteUrl("/") },
+};
 
 export default async function Home() {
   const [articles, diaries] = await Promise.all([getPublishedArticles(), getPublicDiaryEntries()]);

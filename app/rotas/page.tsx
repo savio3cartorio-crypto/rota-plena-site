@@ -4,11 +4,12 @@ import RouteCatalog from "../components/RouteCatalog";
 import { PortalPage } from "../components/PortalChrome";
 import { getPublicDiaryEntries } from "../../db/diaries";
 import { publishedRoutes } from "../data/routes";
-import { mailto } from "../site-config";
+import { absoluteUrl, mailto } from "../site-config";
 
 export const metadata: Metadata = {
   title: "Roteiros percorridos",
   description: "Roteiros de viagem sobre rodas publicados só depois de percorridos: trajeto real, tempo, custos, onde dormir e o que eu faria diferente.",
+  alternates: { canonical: absoluteUrl("/rotas") },
 };
 
 export default async function RoutesPage() {

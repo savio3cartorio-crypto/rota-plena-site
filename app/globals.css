@@ -458,3 +458,21 @@ a.rp-card:hover{border-color:#c9b172;box-shadow:0 10px 26px rgba(4,41,30,.08)}
 /* Espaço entre parágrafos dos artigos */
 .article-body section p{margin:0 0 20px}
 .article-body aside p{font-size:14px}
+/* Compartilhamento e leituras relacionadas nos artigos */
+.article-share{margin:40px 0 0;padding:20px 22px;border:1px solid #d7e0d6;border-radius:10px;background:#f7f9f5;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px}
+.article-share>span{font:600 15px/1.45 "DM Sans",sans-serif;color:#284536}
+.article-share-actions{display:flex;flex-wrap:wrap;gap:9px}
+.article-share-btn{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 16px;border-radius:999px;border:1px solid #b8c9bd;background:#fff;color:#1e4a34;font:700 14px "DM Sans",sans-serif;cursor:pointer;text-decoration:none;transition:background .15s ease,border-color .15s ease,transform .15s ease}
+.article-share-btn:hover{border-color:#073d2a;transform:translateY(-1px)}
+.article-share-btn.primary{background:#073d2a;border-color:#073d2a;color:#fff}
+.article-share-btn.primary:hover{background:#0d563c}
+.article-related{margin-top:46px;padding-top:34px;border-top:1px solid #dce3da}
+.article-related .eyebrow{margin:0 0 6px}
+.article-related h2{margin:0 0 18px;font-family:"Playfair Display",serif;font-size:28px;line-height:1.15;color:#163829}
+.article-related>div{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.article-related a{display:flex;flex-direction:column;gap:8px;padding:18px;border:1px solid #dce3da;border-radius:10px;background:#fff;color:#1c3b2c;text-decoration:none;transition:border-color .15s ease,transform .15s ease,box-shadow .15s ease}
+.article-related a:hover{border-color:#b48b25;transform:translateY(-2px);box-shadow:0 10px 24px rgba(18,51,37,.08)}
+.article-related small{font-size:11.5px;text-transform:uppercase;letter-spacing:.7px;font-weight:800;color:#976c0f}
+.article-related b{font-family:"Playfair Display",serif;font-size:18px;line-height:1.28}
+.article-related span{margin-top:auto;font-size:13.5px;font-weight:700;color:#2e6546}
+@media(max-width:720px){.article-share{flex-direction:column;align-items:stretch}.article-share-actions{flex-direction:column}.article-share-btn{width:100%}.article-related>div{grid-template-columns:1fr}}

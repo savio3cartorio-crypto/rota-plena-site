@@ -3,10 +3,12 @@ import type { Metadata } from "next";
 import { PortalPage } from "../components/PortalChrome";
 import { getPublishedArticles } from "../../db/cms";
 import { cronicaSlugs, primeirosPassosSlugs } from "../data/editorial";
+import { absoluteUrl } from "../site-config";
 
 export const metadata: Metadata = {
   title: "Comece aqui: sua primeira viagem sobre rodas",
   description: "Como fazer a primeira viagem de car camping com o carro que você já tem: plano em sete passos, o mínimo necessário e guias práticos.",
+  alternates: { canonical: absoluteUrl("/comecar") },
 };
 
 const essentials = [
@@ -24,7 +26,7 @@ export default async function StartPage() {
   const motorhome = articles.filter((article) => !cronicaSlugs.includes(article.slug) && !primeirosPassosSlugs.includes(article.slug)).sort((a, b) => (a.series?.order ?? 99) - (b.series?.order ?? 99));
   return <PortalPage className="start-page">
     <section className="start-hero">
-      <div><p className="eyebrow">COMECE SEM PRESSA</p><h1>A primeira viagem não precisa provar nada.</h1><p>Ela só precisa ser curta, segura e suficiente para você descobrir como se sente dormindo, cozinhando e vivendo por algumas horas com o carro como apoio.</p><nav><Link className="button button-primary" href="#plano">Ver o plano simples →</Link><Link className="button button-ghost" href="/blog/car-camping-liberdade-porta-malas">Entender o car camping</Link></nav></div>
+      <div><p className="eyebrow">COMECE SEM PRESSA</p><h1>A primeira viagem não precisa provar nada.</h1><p>Ela só precisa ser curta, segura e suficiente para você descobrir como se sente dormindo, cozinhando e vivendo por algumas horas com o carro como apoio.</p><nav><Link className="button button-primary" href="#plano">Ver o plano simples →</Link><Link className="button button-ghost" href="/blog/car-camping-liberdade-porta-malas/">Entender o car camping</Link></nav></div>
       <aside><small>PRINCÍPIO DA PRIMEIRA FASE</small><blockquote>“Não compre para imaginar. Experimente para descobrir do que realmente precisa.”</blockquote></aside>
     </section>
 
@@ -69,7 +71,7 @@ export default async function StartPage() {
 
     <section className="start-next-action">
       <div><p className="eyebrow">SEU PRÓXIMO PASSO</p><h2>Monte uma viagem que caiba no próximo fim de semana.</h2><p>Escolha um destino próximo, confira um local de pernoite e salve o plano. O objetivo não é ir longe: é começar bem.</p></div>
-      <nav><Link className="button button-primary" href="/planejar">Planejar primeira rota →</Link><Link className="button button-ghost" href="/ferramentas">Abrir checklist</Link></nav>
+      <nav><Link className="button button-primary" href="/planejar/">Planejar primeira rota →</Link><Link className="button button-ghost" href="/ferramentas/">Abrir checklist</Link></nav>
     </section>
   </PortalPage>;
 }

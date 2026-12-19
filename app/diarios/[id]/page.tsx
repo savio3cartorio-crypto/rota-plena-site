@@ -38,7 +38,7 @@ export default async function PublicDiaryEntryPage({ params }: { params: Promise
       <DiaryProse body={entry.body} />
       <footer><span>Boa estrada. E que ela seja plena.</span><Link href="/diario/">Continuar no Diário de estrada →</Link></footer>
     </article>
-    {related.length > 0 && <section className="public-diary-related"><header><p className="eyebrow dark">OUTROS DIAS DESTA VIAGEM</p><h2>Continue o caminho até Caraíva.</h2></header><div>{related.map((item) => <Link href={`/diarios/${item.id}`} key={item.id}><small>{formatDate(item.tripDate)}</small><h3>{item.title}</h3><b>Ler capítulo →</b></Link>)}</div></section>}
+    {related.length > 0 && <section className="public-diary-related"><header><p className="eyebrow dark">OUTROS DIAS DESTA VIAGEM</p><h2>Continue o caminho até Caraíva.</h2></header><div>{related.map((item) => <Link href={`/diarios/${item.id}/`} key={item.id}><small>{formatDate(item.tripDate)}</small><h3>{item.title}</h3><b>Ler capítulo →</b></Link>)}</div></section>}
   </PortalPage>;
 }
 

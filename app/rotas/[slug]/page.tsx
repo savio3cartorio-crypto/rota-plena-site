@@ -27,12 +27,12 @@ const detailLabels: Record<string, string> = {
 };
 
 const plannerHref = (cities: string[]) => {
-  if (!cities.length) return "/planejar";
+  if (!cities.length) return "/planejar/";
   const params = new URLSearchParams();
   params.set("origem", cities[0]);
   params.set("destino", cities[cities.length - 1]);
   cities.slice(1, -1).slice(0, 5).forEach((city) => params.append("parada", city));
-  return `/planejar?${params.toString()}`;
+  return `/planejar/?${params.toString()}`;
 };
 
 const safeHost = (source: string) => {
@@ -92,13 +92,13 @@ export default async function RouteDetailPage({ params }: { params: Promise<{ sl
     {route.maturity === "estudo" && <section className="route-study-warning"><span>!</span><div><b>Esta rota ainda não é um roteiro operacional.</b><p>A planilha a classifica como bloqueada até validação de campo. A página preserva o conceito e os riscos para transparência, mas não deve ser usada como instrução de viagem.</p></div></section>}
 
     <section className="route-detail-shell">
-      <nav className="route-page-actions"><Link href={planner}>Traçar esta rota no planejador →</Link><Link href={`/mapa?busca=${encodeURIComponent(route.cities[0] || route.region)}`}>Explorar pontos no mapa</Link><span>O PDF completo é gerado depois que o trajeto for calculado.</span></nav>
+      <nav className="route-page-actions"><Link href={planner}>Traçar esta rota no planejador →</Link><Link href={`/mapa/?busca=${encodeURIComponent(route.cities[0] || route.region)}`}>Explorar pontos no mapa</Link><span>O PDF completo é gerado depois que o trajeto for calculado.</span></nav>
 
       <RouteIllustratedMap route={route} />
 
       <section className="route-roadbook">
         <header><p className="eyebrow dark">CADERNO DE ROTA</p><h2>O caminho, etapa por etapa.</h2><p>{route.profile}</p></header>
-        <ol>{route.cities.map((city, index) => <li key={`${city}-${index}`}><span>{String(index + 1).padStart(2, "0")}</span><div><b>{city}</b><Link href={`/mapa?busca=${encodeURIComponent(city)}`}>Ver pontos próximos →</Link></div></li>)}</ol>
+        <ol>{route.cities.map((city, index) => <li key={`${city}-${index}`}><span>{String(index + 1).padStart(2, "0")}</span><div><b>{city}</b><Link href={`/mapa/?busca=${encodeURIComponent(city)}`}>Ver pontos próximos →</Link></div></li>)}</ol>
         <div className="route-roads"><b>Rodovias e acessos principais</b><p>{route.roads.join(" · ") || "Confirmar conforme o percurso escolhido"}</p></div>
       </section>
 
@@ -121,13 +121,13 @@ export default async function RouteDetailPage({ params }: { params: Promise<{ sl
 
       {compatibilityEntries.length > 0 && <section className="route-compatibility"><header><p className="eyebrow dark">QUAL É O SEU VEÍCULO?</p><h2>Compatibilidade sugerida para esta rota.</h2></header><div>{compatibilityEntries.map(([key, value]) => <article key={key} className={String(value).includes("NÃO") ? "avoid" : String(value).includes("CAUTELA") ? "caution" : "ok"}><span>{compatibilityLabels[key] || key}</span><b>{value}</b></article>)}</div></section>}
 
-      {route.places.length > 0 && <section className="route-nearby-places"><header><div><p className="eyebrow dark">BASE CONECTADA</p><h2>Pontos relacionados ao caminho.</h2><p>{route.placeCount} registros publicáveis foram encontrados nas cidades desta rota. A seleção abaixo prioriza apoio, natureza, cultura e alimentação.</p></div><Link href={`/mapa?busca=${encodeURIComponent(route.cities[0] || route.region)}`}>Abrir no mapa →</Link></header><div>{route.places.slice(0, 9).map((place) => <article key={place.slug || place.nome}><small>{String(place.subcategoria || place.categoria || "Ponto").replaceAll("_", " ")}</small><h3>{place.nome}</h3><p>{place.cidade}{place.uf ? ` · ${place.uf}` : ""}</p>{place.observacao && <span>{place.observacao}</span>}<footer>{place.aceita_rv === "SIM" && <b>Aceita RV</b>}{place.tem_estacionamento === "SIM" && <b>Estacionamento</b>}{place.revisar === "SIM" && <b>Confirmar coordenada</b>}</footer></article>)}</div></section>}
+      {route.places.length > 0 && <section className="route-nearby-places"><header><div><p className="eyebrow dark">BASE CONECTADA</p><h2>Pontos relacionados ao caminho.</h2><p>{route.placeCount} registros publicáveis foram encontrados nas cidades desta rota. A seleção abaixo prioriza apoio, natureza, cultura e alimentação.</p></div><Link href={`/mapa/?busca=${encodeURIComponent(route.cities[0] || route.region)}`}>Abrir no mapa →</Link></header><div>{route.places.slice(0, 9).map((place) => <article key={place.slug || place.nome}><small>{String(place.subcategoria || place.categoria || "Ponto").replaceAll("_", " ")}</small><h3>{place.nome}</h3><p>{place.cidade}{place.uf ? ` · ${place.uf}` : ""}</p>{place.observacao && <span>{place.observacao}</span>}<footer>{place.aceita_rv === "SIM" && <b>Aceita RV</b>}{place.tem_estacionamento === "SIM" && <b>Estacionamento</b>}{place.revisar === "SIM" && <b>Confirmar coordenada</b>}</footer></article>)}</div></section>}
 
       {route.crossings.length > 0 && <section className="route-crossings"><header><p className="eyebrow dark">TRAVESSIAS E TARIFAS</p><h2>Custos que mudam conforme o veículo.</h2></header><div>{route.crossings.map((crossing, index) => <article key={index}><b>{crossing.travessia}</b><span>{crossing.categoria_RV}</span><strong>R$ {Number(crossing["tarifa_base_R$"]).toLocaleString("pt-BR", { minimumFractionDigits: 2 })}</strong><small>{crossing.periodo} · {crossing.status}</small><p>{crossing.observacao}</p></article>)}</div><p>Tarifas são referências da data da base. Consulte a operadora antes da viagem.</p></section>}
 
       <section className="route-sources"><div><p className="eyebrow dark">FONTES E RESPONSABILIDADE</p><h2>Informação rastreável, decisão confirmada.</h2><p>As fontes abaixo sustentam a pesquisa inicial. Condições de estrada, tarifas, parques, campings, serviços e horários podem mudar.</p></div><nav>{route.sources.map((source) => <a key={source} href={source} target="_blank" rel="noreferrer">{safeHost(source)} ↗</a>)}</nav></section>
 
-      <section className="route-related"><header><p className="eyebrow dark">CONTINUE EXPLORANDO</p><h2>Outras rotas deste território.</h2></header><div>{related.map((item) => <Link href={`/rotas/${item.slug}`} key={item.slug}><small>{routeModuleLabel(item.module)} · {item.duration}</small><h3>{item.title}</h3><span>{item.subtitle}</span><b>Abrir roteiro →</b></Link>)}</div></section>
+      <section className="route-related"><header><p className="eyebrow dark">CONTINUE EXPLORANDO</p><h2>Outras rotas deste território.</h2></header><div>{related.map((item) => <Link href={`/rotas/${item.slug}/`} key={item.slug}><small>{routeModuleLabel(item.module)} · {item.duration}</small><h3>{item.title}</h3><span>{item.subtitle}</span><b>Abrir roteiro →</b></Link>)}</div></section>
     </section>
   </PortalPage>;
 }

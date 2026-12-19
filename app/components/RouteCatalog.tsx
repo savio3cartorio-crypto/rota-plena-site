@@ -36,7 +36,7 @@ export default function RouteCatalog({ routes }: { routes: CuratedRoute[] }) {
   const surprise = () => {
     const options = filtered.filter((route) => route.maturity !== "estudo");
     const route = options[Math.floor(Math.random() * options.length)];
-    if (route) window.location.href = `/rotas/${route.slug}`;
+    if (route) window.location.href = `/rotas/${route.slug}/`;
   };
 
   return <section className="route-catalog-shell">
@@ -65,7 +65,7 @@ export default function RouteCatalog({ routes }: { routes: CuratedRoute[] }) {
             <div className="route-card-path">{route.sequence}</div>
             <dl><div><dt>Nível</dt><dd>{route.level}</dd></div><div><dt>Melhor época</dt><dd>{route.bestSeason}</dd></div>{route.score !== null && <div><dt>Leitura técnica</dt><dd>{route.score}/100</dd></div>}</dl>
           </div>
-          <footer><span className={`route-maturity ${route.maturity}`}>{maturity.symbol} {maturity.short}</span><Link href={`/rotas/${route.slug}`}>Abrir roteiro →</Link></footer>
+          <footer><span className={`route-maturity ${route.maturity}`}>{maturity.symbol} {maturity.short}</span><Link href={`/rotas/${route.slug}/`}>Abrir roteiro →</Link></footer>
         </article>;
       })}
     </div>

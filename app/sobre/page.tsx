@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import { PortalPage } from "../components/PortalChrome";
 import { getSiteContent } from "../../db/cms";
-import { CONTACT_EMAIL, mailto } from "../site-config";
+import { CONTACT_EMAIL, absoluteUrl, mailto } from "../site-config";
 
 export const metadata: Metadata = {
   title: "Sobre o Rota Plena e contato",
   description: "Quem faz o Rota Plena, por que ele existe, como receber os novos relatos por e-mail e como mandar a sua história de estrada.",
+  alternates: { canonical: absoluteUrl("/sobre") },
 };
 
 

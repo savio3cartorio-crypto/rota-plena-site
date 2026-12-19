@@ -4,11 +4,12 @@ import { getPublishedArticles } from "../../db/cms";
 import { getPublicDiaryEntries } from "../../db/diaries";
 import { PortalPage } from "../components/PortalChrome";
 import { cronicaSlugs } from "../data/editorial";
-import { mailto } from "../site-config";
+import { absoluteUrl, mailto } from "../site-config";
 
 export const metadata: Metadata = {
   title: "Diário de estrada",
   description: "Relatos de viagem e crônicas de Sávio Antonio Americano sobre estrada, família, recomeço e liberdade depois dos 50.",
+  alternates: { canonical: absoluteUrl("/diario") },
 };
 
 const formatDate = (value: string | null) => value ? new Date(`${value}T12:00:00`).toLocaleDateString("pt-BR", { day: "2-digit", month: "long", year: "numeric" }) : "";

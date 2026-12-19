@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import MapExplorer from "../components/MapExplorer";
 import { PortalPage } from "../components/PortalChrome";
-import { mailto } from "../site-config";
+import { absoluteUrl, mailto } from "../site-config";
 
 export const metadata: Metadata = {
   title: "Lugares por onde passei",
   description: "Mapa dos lugares visitados pelo Rota Plena: cidades, parques, cachoeiras, mirantes, pontos de apoio e paradas reais de viagem.",
+  alternates: { canonical: absoluteUrl("/mapa") },
 };
 
 export default function MapaPage() {

@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PortalPage } from "../components/PortalChrome";
-import { mailto } from "../site-config";
+import { absoluteUrl, mailto } from "../site-config";
 
 export const metadata: Metadata = {
   title: "Destinos perto de casa",
   description: "Vale do Paraíba, Serra da Mantiqueira e Litoral Norte: cidades, lugares visitados e dicas para a primeira viagem sobre rodas perto de São Paulo.",
+  alternates: { canonical: absoluteUrl("/destinos") },
 };
 
 export default function DestinosPage() {

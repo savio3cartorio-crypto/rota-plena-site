@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { PortalPage } from "../components/PortalChrome";
+import { absoluteUrl } from "../site-config";
 
 export const metadata: Metadata = {
   title: "Política de Cookies",
   description: "O que o Rota Plena guarda no seu navegador e como apagar.",
+  alternates: { canonical: absoluteUrl("/cookies") },
 };
 
 export default function CookiesPage() {

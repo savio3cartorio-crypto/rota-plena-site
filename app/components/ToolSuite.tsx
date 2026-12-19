@@ -225,7 +225,7 @@ function EnergyPlanner() {
   const energy = (value: number) => value >= 1000 ? `${(value / 1000).toLocaleString("pt-BR", { maximumFractionDigits: 2 })} kWh` : `${Math.round(value).toLocaleString("pt-BR")} Wh`;
 
   return <section className="energy-planner" id="energia">
-    <header className="energy-planner-head"><div><p className="eyebrow dark">DIMENSIONADOR OFF-GRID</p><h2>Consumo, estação e sol na mesma conta.</h2><p>Monte um dia de uso, informe a sua estação e simule a reposição pelos painéis. Faça também cenários de pouco sol e maior consumo.</p></div><Link href="/blog/estacao-energia-placas-solares-caravanismo">Entenda cada número no guia →</Link></header>
+    <header className="energy-planner-head"><div><p className="eyebrow dark">DIMENSIONADOR OFF-GRID</p><h2>Consumo, estação e sol na mesma conta.</h2><p>Monte um dia de uso, informe a sua estação e simule a reposição pelos painéis. Faça também cenários de pouco sol e maior consumo.</p></div><Link href="/blog/estacao-energia-placas-solares-caravanismo/">Entenda cada número no guia →</Link></header>
 
     <div className="energy-layout">
       <div className="energy-loads">

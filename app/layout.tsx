@@ -67,7 +67,7 @@ export default function RootLayout({
                   publisher: { "@id": `${SITE_URL}/#organization` },
                   potentialAction: {
                     "@type": "SearchAction",
-                    target: { "@type": "EntryPoint", urlTemplate: `${SITE_URL}/mapa?busca={search_term_string}` },
+                    target: { "@type": "EntryPoint", urlTemplate: `${SITE_URL}/mapa/?busca={search_term_string}` },
                     "query-input": "required name=search_term_string",
                   },
                 },

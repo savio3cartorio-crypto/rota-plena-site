@@ -61,6 +61,8 @@ export async function getPublishedArticles(): Promise<Article[]> {
       title: row.title,
       excerpt: row.excerpt,
       date: new Date(row.published_at || row.updated_at).toLocaleDateString("pt-BR", { day: "2-digit", month: "long", year: "numeric" }),
+      publishedAtIso: new Date(row.published_at || row.updated_at).toISOString(),
+      updatedAtIso: new Date(row.updated_at || row.published_at || Date.now()).toISOString(),
       reading: `${row.reading_minutes || 5} min`,
       imagePosition: sourceArticle?.imagePosition ?? "center 55%",
       coverUrl: row.cover_url ?? sourceArticle?.coverUrl,

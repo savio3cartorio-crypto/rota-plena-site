@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { PortalPage } from "../components/PortalChrome";
+import { absoluteUrl } from "../site-config";
 
 export const metadata: Metadata = {
   title: "Créditos visuais",
   description: "Origem, autoria e condições de uso das imagens do Rota Plena.",
+  alternates: { canonical: absoluteUrl("/creditos-visuais") },
 };
 
 const realImages = [

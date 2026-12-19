@@ -1,6 +1,7 @@
 // Organização editorial do Rota Plena.
 // Crônicas e relatos pessoais vão para o "Diário de estrada"; o restante são guias práticos de "Comece aqui".
 export const cronicaSlugs = [
+  "um-dia-na-estrada-sem-pressa",
   "liberdade-o-caminho-de-volta-para-nos-mesmos",
   "a-estrada-que-eu-queria-mostrar-a-clara",
   "viajar-depois-dos-50-a-vida-nao-precisa-esperar",

@@ -2,10 +2,12 @@ import type { Metadata } from "next";
 import ValeCityDirectory from "../../components/ValeCityDirectory";
 import { PortalPage } from "../../components/PortalChrome";
 import { sulMinasCities } from "../../data/sul-minas-cities";
+import { absoluteUrl } from "../../site-config";
 
 export const metadata: Metadata = {
   title: "Sul de Minas conectado ao Vale do Paraíba",
   description: "Guia territorial do Sul de Minas próximo à divisa com São Paulo: Mantiqueira, Serras Verdes, Terras Altas e Circuito das Águas.",
+  alternates: { canonical: absoluteUrl("/destinos/sul-de-minas") },
 };
 
 export default function SulDeMinasPage() {
@@ -41,7 +43,7 @@ export default function SulDeMinasPage() {
       <p className="eyebrow dark">A ESTRADA MUDA COM O TEMPO</p>
       <h2>Use a curadoria para decidir. Confirme antes de entrar.</h2>
       <p>No Sul de Minas, chuva, neblina, obra, porteira, evento e estrada de terra podem alterar completamente o acesso. Antes de seguir, confirme funcionamento, regras, tamanho aceito, estacionamento, pernoite e condição do trecho. Para travessias e montanhas, consulte os órgãos responsáveis e profissionais locais.</p>
-      <a href="/planejar">Planejar uma rota entre o Vale e Minas →</a>
+      <a href="/planejar/">Planejar uma rota entre o Vale e Minas →</a>
     </section>
   </PortalPage>;
 }

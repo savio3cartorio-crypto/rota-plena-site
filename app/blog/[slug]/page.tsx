@@ -5,6 +5,7 @@ import { PortalPage } from "../../components/PortalChrome";
 import { getPublishedArticles } from "../../../db/cms";
 import { absoluteUrl } from "../../site-config";
 import { FormattedArticleText } from "../../components/FormattedArticleText";
+import ArticleShare from "../../components/ArticleShare";
 import { isCronica } from "../../data/editorial";
 
 
@@ -26,7 +27,15 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     description: article.excerpt,
     alternates: { canonical: url },
     authors: [{ name: article.authorName || "Sávio Antonio Americano" }],
-    openGraph: { type: "article", url, title: article.title, description: article.excerpt, images },
+    openGraph: {
+      type: "article",
+      url,
+      title: article.title,
+      description: article.excerpt,
+      images,
+      ...(article.publishedAtIso ? { publishedTime: article.publishedAtIso } : {}),
+      ...(article.updatedAtIso ? { modifiedTime: article.updatedAtIso } : {}),
+    },
   };
 }
 
@@ -42,15 +51,24 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
   const previousArticle = seriesIndex > 0 ? seriesArticles[seriesIndex - 1] : undefined;
   const nextArticle = seriesIndex >= 0 && seriesIndex < seriesArticles.length - 1 ? seriesArticles[seriesIndex + 1] : undefined;
   const returnToDiary = isCronica(article.slug);
+  const articleUrl = absoluteUrl(`/blog/${article.slug}`);
+  const excludedSlugs = new Set<string>([article.slug]);
+  if (previousArticle) excludedSlugs.add(previousArticle.slug);
+  if (nextArticle) excludedSlugs.add(nextArticle.slug);
+  const relatedArticles = articles
+    .filter((item) => !excludedSlugs.has(item.slug) && isCronica(item.slug) === returnToDiary)
+    .slice(0, 3);
   const articleSchema = {
     "@context": "https://schema.org",
     "@type": "Article",
     headline: article.title,
     description: article.excerpt,
-    mainEntityOfPage: absoluteUrl(`/blog/${article.slug}`),
+    mainEntityOfPage: articleUrl,
     inLanguage: "pt-BR",
     author: { "@type": "Person", name: article.authorName || "Sávio Antonio Americano" },
     publisher: { "@type": "Organization", name: "Rota Plena", url: absoluteUrl("/") },
+    ...(article.publishedAtIso ? { datePublished: article.publishedAtIso } : {}),
+    ...(article.updatedAtIso ? { dateModified: article.updatedAtIso } : {}),
     ...(article.coverUrl ? { image: absoluteUrl(article.coverUrl) } : {}),
   };
   return <PortalPage>
@@ -66,8 +84,8 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
             <h2>Da inspiração ao primeiro fim de semana.</h2>
             <div>
               <Link href="/destinos/"><span>01</span><b>Escolher um destino perto</b><small>Vale do Paraíba, Mantiqueira e Litoral Norte.</small></Link>
-              <Link href="/planejar"><span>02</span><b>Planejar a primeira rota</b><small>Organize ritmo, paradas, custos e alternativas.</small></Link>
-              <Link href="/ferramentas"><span>03</span><b>Preparar o carro</b><small>Use checklist, autonomia e ficha de pernoite.</small></Link>
+              <Link href="/planejar/"><span>02</span><b>Planejar a primeira rota</b><small>Organize ritmo, paradas, custos e alternativas.</small></Link>
+              <Link href="/ferramentas/"><span>03</span><b>Preparar o carro</b><small>Use checklist, autonomia e ficha de pernoite.</small></Link>
             </div>
           </nav>
           <section className="article-sources">
@@ -80,9 +98,9 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
             <p>LEVE O TEXTO PARA A SUA ROTINA</p>
             <h2>Dimensione antes de comprar.</h2>
             <div>
-              <Link href="/ferramentas"><span>01</span><b>Calcular consumo e autonomia</b><small>Informe seus aparelhos, estação e placas solares.</small></Link>
-              <Link href="/planejar"><span>02</span><b>Relacionar energia e viagem</b><small>Considere dias, ritmo, paradas e formas de recarga.</small></Link>
-              <Link href="/blog/documentos-e-copias-offline"><span>03</span><b>Preparar o plano alternativo</b><small>Leve informações e contatos mesmo sem sinal.</small></Link>
+              <Link href="/ferramentas/"><span>01</span><b>Calcular consumo e autonomia</b><small>Informe seus aparelhos, estação e placas solares.</small></Link>
+              <Link href="/planejar/"><span>02</span><b>Relacionar energia e viagem</b><small>Considere dias, ritmo, paradas e formas de recarga.</small></Link>
+              <Link href="/blog/documentos-e-copias-offline/"><span>03</span><b>Preparar o plano alternativo</b><small>Leve informações e contatos mesmo sem sinal.</small></Link>
             </div>
           </nav>
           <section className="article-sources">
@@ -95,9 +113,9 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
             <p>TRANSFORME A VONTADE EM CAMINHO</p>
             <h2>Sua primeira rota pode começar perto.</h2>
             <div>
-              <Link href="/mapa"><span>01</span><b>Encontrar um destino próximo</b><small>Explore lugares, campings e pontos de apoio.</small></Link>
-              <Link href="/planejar"><span>02</span><b>Planejar uma viagem possível</b><small>Organize distâncias, pausas, custos e alternativas.</small></Link>
-              <Link href="/ferramentas"><span>03</span><b>Preparar a saída</b><small>Use os checklists e recursos do Rota Plena.</small></Link>
+              <Link href="/mapa/"><span>01</span><b>Encontrar um destino próximo</b><small>Explore lugares, campings e pontos de apoio.</small></Link>
+              <Link href="/planejar/"><span>02</span><b>Planejar uma viagem possível</b><small>Organize distâncias, pausas, custos e alternativas.</small></Link>
+              <Link href="/ferramentas/"><span>03</span><b>Preparar a saída</b><small>Use os checklists e recursos do Rota Plena.</small></Link>
             </div>
           </nav>
           <section className="article-sources">
@@ -108,11 +126,27 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
         {article.series && <nav className="article-series-navigation" aria-label={`Navegação da série ${article.series.name}`}>
           <header><span>SÉRIE EDITORIAL</span><b>{article.series.name}</b><small>Matéria {String(article.series.order).padStart(2, "0")} de {article.series.total}</small></header>
           <div>
-            {previousArticle ? <Link href={`/blog/${previousArticle.slug}`} className="previous"><small>← Matéria anterior</small><b>{previousArticle.title}</b></Link> : <span className="series-edge"><small>Você está no começo</small><b>O sonho começa por aqui.</b></span>}
-            {nextArticle ? <Link href={`/blog/${nextArticle.slug}`} className="next"><small>Próxima matéria →</small><b>{nextArticle.title}</b></Link> : <Link href="/comecar/#guias" className="next"><small>Série concluída</small><b>Voltar aos guias →</b></Link>}
+            {previousArticle ? <Link href={`/blog/${previousArticle.slug}/`} className="previous"><small>← Matéria anterior</small><b>{previousArticle.title}</b></Link> : <span className="series-edge"><small>Você está no começo</small><b>O sonho começa por aqui.</b></span>}
+            {nextArticle ? <Link href={`/blog/${nextArticle.slug}/`} className="next"><small>Próxima matéria →</small><b>{nextArticle.title}</b></Link> : <Link href="/comecar/#guias" className="next"><small>Série concluída</small><b>Voltar aos guias →</b></Link>}
           </div>
         </nav>}
-        {article.slug === "a-estrada-que-eu-queria-mostrar-a-clara" ? <aside><b>Sobre este relato</b><p>Uma experiência pessoal de Sávio Americano e sua família, preservada como memória de estrada e parte da origem do projeto Rota Plena.</p></aside> : returnToDiary ? <aside><b>Diário de estrada</b><p>Uma crônica de Sávio Antonio Americano. Tem uma história de estrada para contar? <a href="/sobre/#historia">Mande a sua</a>.</p></aside> : <aside><b>Nota editorial Rota Plena</b><p>Conteúdo de segurança e manutenção deve ser conferido com o fabricante, profissional habilitado ou fonte oficial aplicável ao seu veículo e à sua viagem.</p></aside>}
+        <ArticleShare title={article.title} url={articleUrl} />
+        {article.slug === "a-estrada-que-eu-queria-mostrar-a-clara" ? <aside><b>Sobre este relato</b><p>Uma experiência pessoal de Sávio Americano e sua família, preservada como memória de estrada e parte da origem do projeto Rota Plena.</p></aside> : returnToDiary ? <aside><b>Diário de estrada</b><p>Uma crônica de Sávio Antonio Americano. Tem uma história de estrada para contar? <Link href="/sobre/#historia">Mande a sua</Link>.</p></aside> : <aside><b>Nota editorial Rota Plena</b><p>Conteúdo de segurança e manutenção deve ser conferido com o fabricante, profissional habilitado ou fonte oficial aplicável ao seu veículo e à sua viagem.</p></aside>}
+        {relatedArticles.length > 0 && (
+          <nav className="article-related" aria-label="Leia também">
+            <p className="eyebrow dark">LEIA TAMBÉM</p>
+            <h2>{returnToDiary ? "Outras crônicas do diário." : "Outros guias para a estrada."}</h2>
+            <div>
+              {relatedArticles.map((item) => (
+                <Link key={item.slug} href={`/blog/${item.slug}/`}>
+                  <small>{item.category} · {item.reading}</small>
+                  <b>{item.title}</b>
+                  <span>Ler →</span>
+                </Link>
+              ))}
+            </div>
+          </nav>
+        )}
       </div>
     </article>
   </PortalPage>;
