@@ -17,7 +17,7 @@ export default function MinhaContaPage() {
         <div>
           <p className="eyebrow">ROTA PLENA · ÁREA DE MEMBROS</p>
           <h1>Seu diário de bordo<br /><em>e suas histórias na estrada.</em></h1>
-          <p>Entre com Google ou e-mail para manter um diário privado sincronizado entre celular e computador — e enviar relatos quando quiser inspirar outros viajantes.</p>
+          <p>Entre com seu e-mail e senha para manter um diário privado sincronizado entre celular e computador — e enviar relatos quando quiser inspirar outros viajantes.</p>
         </div>
       </section>
       <MemberArea />

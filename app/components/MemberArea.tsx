@@ -20,7 +20,6 @@ import {
   signInWithPassword,
   signOut,
   signUpWithPassword,
-  startGoogleOAuth,
   updateProfile,
   type AuthSession,
   type DiaryEntry,
@@ -371,7 +370,7 @@ export default function MemberArea() {
         <div className="ma-setup-banner">
           <p className="eyebrow dark">ÁREA DE USUÁRIO PRONTA PARA ATIVAR</p>
           <h2>Diário de bordo na nuvem e mural de depoimentos.</h2>
-          <p>A estrutura completa de login (Google e e-mail/senha), diário privado, depoimentos com moderação e exclusão LGPD já está publicada. Para ligar o banco gratuito, basta conectar as 2 chaves públicas do Supabase no GitHub Actions.</p>
+          <p>A estrutura completa de login por e-mail e senha, diário privado, depoimentos com moderação e exclusão LGPD já está publicada. Para ligar o banco gratuito, basta conectar as 2 chaves públicas do Supabase no GitHub Actions.</p>
           <div className="ma-features-grid">
             <article>
               <span>01</span>
@@ -420,7 +419,7 @@ export default function MemberArea() {
           <div className="ma-auth-copy">
             <p className="eyebrow dark">COMUNIDADE GRATUITA</p>
             <h2>Seu diário na estrada, em qualquer aparelho.</h2>
-            <p>Entre com Google ou e-mail para guardar suas viagens em privado e enviar depoimentos que inspiram quem está começando agora.</p>
+            <p>Entre com seu e-mail e senha para guardar suas viagens em privado e enviar depoimentos que inspiram quem está começando agora.</p>
             <ul>
               <li>✓ Diário de bordo 100% privado (só você lê)</li>
               <li>✓ Depoimentos revisados antes de ir ao ar</li>
@@ -429,18 +428,6 @@ export default function MemberArea() {
             </ul>
           </div>
           <div className="ma-auth-card">
-            <button type="button" className="ma-google-btn" onClick={startGoogleOAuth}>
-              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-                <path fill="#4285F4" d="M23.7 12.3c0-.8-.1-1.6-.2-2.4H12v4.6h6.6c-.3 1.5-1.1 2.8-2.4 3.6v3h3.9c2.3-2.1 3.6-5.2 3.6-8.8z" />
-                <path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.8-5H1.2v3.1C3.2 21.4 7.3 24 12 24z" />
-                <path fill="#FBBC05" d="M5.2 14.3c-.2-.7-.4-1.5-.4-2.3s.1-1.6.4-2.3V6.6H1.2C.4 8.2 0 10.1 0 12s.4 3.8 1.2 5.4l4-3.1z" />
-                <path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4C18 1.2 15.2 0 12 0 7.3 0 3.2 2.6 1.2 6.6l4 3.1c1-2.9 3.7-4.9 6.8-4.9z" />
-              </svg>
-              <span>Continuar com Google</span>
-            </button>
-
-            <div className="ma-divider"><span>ou com seu e-mail</span></div>
-
             <div className="ma-auth-tabs" role="tablist">
               <button type="button" role="tab" aria-selected={authMode === "entrar"} className={authMode === "entrar" ? "active" : ""} onClick={() => setAuthMode("entrar")}>Entrar</button>
               <button type="button" role="tab" aria-selected={authMode === "cadastrar"} className={authMode === "cadastrar" ? "active" : ""} onClick={() => setAuthMode("cadastrar")}>Criar conta</button>
