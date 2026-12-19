@@ -122,8 +122,10 @@ language plpgsql
 security definer
 set search_path = ''
 as $$
+declare
+  v_role text := coalesce(nullif(current_setting('role', true), ''), 'none');
 begin
-  if not private.is_admin() then
+  if v_role in ('anon', 'authenticated') and not private.is_admin() then
     if tg_op = 'INSERT' then
       new.status := 'pendente';
     elsif tg_op = 'UPDATE' then
@@ -141,8 +143,10 @@ language plpgsql
 security definer
 set search_path = ''
 as $$
+declare
+  v_role text := coalesce(nullif(current_setting('role', true), ''), 'none');
 begin
-  if not private.is_admin() then
+  if v_role in ('anon', 'authenticated') and not private.is_admin() then
     new.role := old.role;
   end if;
   return new;
