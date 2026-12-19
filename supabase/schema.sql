@@ -300,24 +300,148 @@ $$;
 revoke all on function public.delete_my_account() from public, anon;
 grant execute on function public.delete_my_account() to authenticated;
 
--- 9. Estrutura opcional de fotos (bucket Storage — descomente quando quiser ativar upload)
--- insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
--- values ('rota-plena-fotos', 'rota-plena-fotos', true, 2097152, array['image/jpeg', 'image/png', 'image/webp'])
--- on conflict (id) do nothing;
---
--- create policy "fotos_public_read" on storage.objects for select
---   to anon, authenticated
---   using (bucket_id = 'rota-plena-fotos');
--- create policy "fotos_user_upload" on storage.objects for insert
---   to authenticated
---   with check (bucket_id = 'rota-plena-fotos' and (storage.foldername(name))[1] = (select auth.uid())::text);
--- create policy "fotos_user_update" on storage.objects for update
---   to authenticated
---   using (bucket_id = 'rota-plena-fotos' and (storage.foldername(name))[1] = (select auth.uid())::text)
---   with check (bucket_id = 'rota-plena-fotos' and (storage.foldername(name))[1] = (select auth.uid())::text);
--- create policy "fotos_user_delete" on storage.objects for delete
---   to authenticated
---   using (bucket_id = 'rota-plena-fotos' and (storage.foldername(name))[1] = (select auth.uid())::text);
+-- 9. Newsletter (consentimento LGPD; leitura apenas pelo admin)
+create table if not exists public.newsletter_subscribers (
+  id uuid primary key default gen_random_uuid(),
+  email text not null check (char_length(trim(email)) between 5 and 160 and email ~* '^[^@\s]+@[^@\s]+\.[^@\s]+$'),
+  name text not null default '' check (char_length(name) <= 80),
+  consent boolean not null check (consent = true),
+  source text not null default 'site' check (char_length(source) <= 40),
+  created_at timestamptz not null default now()
+);
+
+create unique index if not exists idx_newsletter_email_lower
+  on public.newsletter_subscribers (lower(trim(email)));
+
+revoke all on table public.newsletter_subscribers from anon, authenticated;
+grant insert on table public.newsletter_subscribers to anon, authenticated;
+grant select, delete on table public.newsletter_subscribers to authenticated;
+
+alter table public.newsletter_subscribers enable row level security;
+
+drop policy if exists "newsletter_insert_public" on public.newsletter_subscribers;
+create policy "newsletter_insert_public"
+  on public.newsletter_subscribers for insert
+  to anon, authenticated
+  with check (consent = true);
+
+drop policy if exists "newsletter_select_admin" on public.newsletter_subscribers;
+create policy "newsletter_select_admin"
+  on public.newsletter_subscribers for select
+  to authenticated
+  using ((select private.is_admin()));
+
+drop policy if exists "newsletter_delete_admin" on public.newsletter_subscribers;
+create policy "newsletter_delete_admin"
+  on public.newsletter_subscribers for delete
+  to authenticated
+  using ((select private.is_admin()));
+
+-- 10. Métricas leves e anônimas sem cookies
+create table if not exists public.page_views (
+  day date not null default current_date,
+  path text not null check (char_length(path) between 1 and 160 and path ~ '^/[a-zA-Z0-9/_-]*$'),
+  views integer not null default 1 check (views >= 1),
+  primary key (day, path)
+);
+
+revoke all on table public.page_views from anon, authenticated;
+grant select on table public.page_views to authenticated;
+
+alter table public.page_views enable row level security;
+
+drop policy if exists "page_views_select_admin" on public.page_views;
+create policy "page_views_select_admin"
+  on public.page_views for select
+  to authenticated
+  using ((select private.is_admin()));
+
+create or replace function public.track_page_view(p_path text)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_clean text := left(regexp_replace(coalesce(trim(p_path), '/'), '[?#].*$', ''), 160);
+begin
+  if v_clean = '' then
+    v_clean := '/';
+  end if;
+  if v_clean !~ '^/[a-zA-Z0-9/_-]*$' then
+    return;
+  end if;
+  if length(v_clean) > 1 and right(v_clean, 1) <> '/' then
+    v_clean := v_clean || '/';
+  end if;
+  insert into public.page_views (day, path, views)
+  values (current_date, v_clean, 1)
+  on conflict (day, path) do update
+    set views = public.page_views.views + 1;
+end;
+$$;
+
+revoke all on function public.track_page_view(text) from public;
+grant execute on function public.track_page_view(text) to anon, authenticated;
+
+-- 11. Buckets Storage: fotos privadas (diário) e públicas (depoimentos)
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values
+  ('diario-fotos', 'diario-fotos', false, 2097152, array['image/jpeg', 'image/png', 'image/webp']),
+  ('depoimentos-fotos', 'depoimentos-fotos', true, 2097152, array['image/jpeg', 'image/png', 'image/webp'])
+on conflict (id) do update
+  set file_size_limit = excluded.file_size_limit,
+      allowed_mime_types = excluded.allowed_mime_types;
+
+drop policy if exists "diario_fotos_select_own" on storage.objects;
+create policy "diario_fotos_select_own"
+  on storage.objects for select
+  to authenticated
+  using (bucket_id = 'diario-fotos' and (storage.foldername(name))[1] = (select auth.uid())::text);
+
+drop policy if exists "diario_fotos_insert_own" on storage.objects;
+create policy "diario_fotos_insert_own"
+  on storage.objects for insert
+  to authenticated
+  with check (bucket_id = 'diario-fotos' and (storage.foldername(name))[1] = (select auth.uid())::text);
+
+drop policy if exists "diario_fotos_update_own" on storage.objects;
+create policy "diario_fotos_update_own"
+  on storage.objects for update
+  to authenticated
+  using (bucket_id = 'diario-fotos' and (storage.foldername(name))[1] = (select auth.uid())::text)
+  with check (bucket_id = 'diario-fotos' and (storage.foldername(name))[1] = (select auth.uid())::text);
+
+drop policy if exists "diario_fotos_delete_own" on storage.objects;
+create policy "diario_fotos_delete_own"
+  on storage.objects for delete
+  to authenticated
+  using (bucket_id = 'diario-fotos' and (storage.foldername(name))[1] = (select auth.uid())::text);
+
+drop policy if exists "depoimentos_fotos_public_read" on storage.objects;
+create policy "depoimentos_fotos_public_read"
+  on storage.objects for select
+  to anon, authenticated
+  using (bucket_id = 'depoimentos-fotos');
+
+drop policy if exists "depoimentos_fotos_insert_own" on storage.objects;
+create policy "depoimentos_fotos_insert_own"
+  on storage.objects for insert
+  to authenticated
+  with check (bucket_id = 'depoimentos-fotos' and (storage.foldername(name))[1] = (select auth.uid())::text);
+
+drop policy if exists "depoimentos_fotos_update_own" on storage.objects;
+create policy "depoimentos_fotos_update_own"
+  on storage.objects for update
+  to authenticated
+  using (bucket_id = 'depoimentos-fotos' and (storage.foldername(name))[1] = (select auth.uid())::text)
+  with check (bucket_id = 'depoimentos-fotos' and (storage.foldername(name))[1] = (select auth.uid())::text);
+
+drop policy if exists "depoimentos_fotos_delete_own" on storage.objects;
+create policy "depoimentos_fotos_delete_own"
+  on storage.objects for delete
+  to authenticated
+  using (bucket_id = 'depoimentos-fotos' and (storage.foldername(name))[1] = (select auth.uid())::text);
 
 -- =====================================================================
 -- Depois que você (Sávio) criar a sua própria conta no site, promova-a

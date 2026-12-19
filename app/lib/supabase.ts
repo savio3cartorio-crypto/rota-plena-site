@@ -60,6 +60,21 @@ export type Testimonial = {
   updated_at: string;
 };
 
+export type NewsletterSubscriber = {
+  id: string;
+  email: string;
+  name: string;
+  consent: boolean;
+  source: string;
+  created_at: string;
+};
+
+export type PageViewRow = {
+  day: string;
+  path: string;
+  views: number;
+};
+
 const RAW_URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
 const SUPABASE_URL = RAW_URL.trim().replace(/\/+$/, "");
 const SUPABASE_ANON_KEY = (process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "").trim();
@@ -389,7 +404,7 @@ export async function createTestimonial(
   token: string,
   payload: Pick<
     Testimonial,
-    "user_id" | "author_name" | "city" | "vehicle" | "destination" | "quote" | "body" | "rating" | "consent_public"
+    "user_id" | "author_name" | "city" | "vehicle" | "destination" | "quote" | "body" | "rating" | "consent_public" | "photo_url"
   >,
 ): Promise<Testimonial> {
   const rows = await restRequest<Testimonial[]>("testimonials", {
@@ -436,4 +451,162 @@ export async function deleteMyAccount(token: string): Promise<void> {
     token,
   });
   writeStoredSession(null);
+}
+
+// Newsletter (public insert, admin read/delete)
+export async function subscribeNewsletter(email: string, name: string, source = "site"): Promise<"ok" | "duplicate"> {
+  if (!isSupabaseConfigured()) {
+    throw new Error("A lista de novidades está temporariamente indisponível.");
+  }
+  const cleanEmail = email.trim().toLowerCase();
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(cleanEmail)) {
+    throw new Error("Informe um e-mail válido.");
+  }
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/newsletter_subscribers`, {
+    method: "POST",
+    headers: {
+      ...baseHeaders(),
+      Prefer: "return=minimal",
+    },
+    body: JSON.stringify({
+      email: cleanEmail,
+      name: name.trim().slice(0, 80),
+      consent: true,
+      source: source.slice(0, 40),
+    }),
+  });
+  if (res.ok) return "ok";
+  if (res.status === 409) return "duplicate";
+  const msg = await parseErrorMessage(res);
+  if (msg.toLowerCase().includes("duplicate") || msg.includes("23505")) return "duplicate";
+  throw new Error(msg);
+}
+
+export async function listNewsletterSubscribersAdmin(token: string): Promise<NewsletterSubscriber[]> {
+  return restRequest<NewsletterSubscriber[]>(
+    "newsletter_subscribers?select=*&order=created_at.desc&limit=500",
+    { token },
+  );
+}
+
+export async function deleteNewsletterSubscriberAdmin(token: string, id: string): Promise<void> {
+  await restRequest<void>(`newsletter_subscribers?id=eq.${encodeURIComponent(id)}`, {
+    method: "DELETE",
+    token,
+  });
+}
+
+// Cookie-free anonymous page views
+export function trackPageView(path: string): void {
+  if (typeof window === "undefined" || !isSupabaseConfigured()) return;
+  if (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1") return;
+  if (navigator.webdriver) return;
+  const clean = path.split("?")[0].split("#")[0] || "/";
+  try {
+    void fetch(`${SUPABASE_URL}/rest/v1/rpc/track_page_view`, {
+      method: "POST",
+      headers: baseHeaders(),
+      body: JSON.stringify({ p_path: clean }),
+      keepalive: true,
+    }).catch(() => {});
+  } catch {
+    // silencioso
+  }
+}
+
+export async function listPageViewsAdmin(token: string, days = 30): Promise<PageViewRow[]> {
+  const since = new Date(Date.now() - days * 86400_000).toISOString().slice(0, 10);
+  return restRequest<PageViewRow[]>(
+    `page_views?day=gte.${encodeURIComponent(since)}&select=day,path,views&order=day.desc,views.desc&limit=1000`,
+    { token },
+  );
+}
+
+// Client-side image compression + Supabase Storage uploads
+export async function compressImageToJpeg(file: File, maxDimension = 1280, quality = 0.78): Promise<Blob> {
+  if (!file.type.startsWith("image/")) {
+    throw new Error("Escolha um arquivo de imagem (JPG, PNG ou WebP).");
+  }
+  const objectUrl = URL.createObjectURL(file);
+  try {
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const el = new Image();
+      el.onload = () => resolve(el);
+      el.onerror = () => reject(new Error("Não foi possível ler esta imagem."));
+      el.src = objectUrl;
+    });
+    const ratio = Math.min(1, maxDimension / Math.max(img.width || 1, img.height || 1));
+    const width = Math.max(1, Math.round(img.width * ratio));
+    const height = Math.max(1, Math.round(img.height * ratio));
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) throw new Error("Seu navegador não permitiu comprimir a imagem.");
+    ctx.drawImage(img, 0, 0, width, height);
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", quality));
+    if (!blob) throw new Error("Falha ao otimizar a imagem.");
+    if (blob.size > 2 * 1024 * 1024) {
+      const smaller = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.6));
+      if (!smaller || smaller.size > 2 * 1024 * 1024) {
+        throw new Error("A imagem ficou acima de 2 MB. Tente uma foto menor.");
+      }
+      return smaller;
+    }
+    return blob;
+  } finally {
+    URL.revokeObjectURL(objectUrl);
+  }
+}
+
+function randomPhotoId(): string {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+    return crypto.randomUUID();
+  }
+  return `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+}
+
+async function uploadToBucket(token: string, bucket: "diario-fotos" | "depoimentos-fotos", userId: string, file: File): Promise<string> {
+  const jpeg = await compressImageToJpeg(file);
+  const path = `${userId}/${randomPhotoId()}.jpg`;
+  const res = await fetch(`${SUPABASE_URL}/storage/v1/object/${bucket}/${path}`, {
+    method: "POST",
+    headers: {
+      apikey: SUPABASE_ANON_KEY,
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "image/jpeg",
+      "x-upsert": "false",
+    },
+    body: jpeg,
+  });
+  if (!res.ok) throw new Error(await parseErrorMessage(res));
+  return path;
+}
+
+export async function uploadDiaryPhoto(token: string, userId: string, file: File): Promise<string> {
+  return uploadToBucket(token, "diario-fotos", userId, file);
+}
+
+export async function uploadTestimonialPhoto(token: string, userId: string, file: File): Promise<string> {
+  const path = await uploadToBucket(token, "depoimentos-fotos", userId, file);
+  return `${SUPABASE_URL}/storage/v1/object/public/depoimentos-fotos/${path}`;
+}
+
+export async function createSignedDiaryPhotoUrl(token: string, path: string): Promise<string | null> {
+  if (!path || path.startsWith("http")) return path || null;
+  try {
+    const res = await fetch(`${SUPABASE_URL}/storage/v1/object/sign/diario-fotos/${path}`, {
+      method: "POST",
+      headers: baseHeaders(token),
+      body: JSON.stringify({ expiresIn: 3600 }),
+    });
+    if (!res.ok) return null;
+    const data = (await res.json()) as { signedURL?: string };
+    if (!data.signedURL) return null;
+    return data.signedURL.startsWith("http")
+      ? data.signedURL
+      : `${SUPABASE_URL}/storage/v1${data.signedURL}`;
+  } catch {
+    return null;
+  }
 }

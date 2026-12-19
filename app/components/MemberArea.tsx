@@ -5,9 +5,11 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   consumeOAuthCallback,
   createDiaryEntry,
+  createSignedDiaryPhotoUrl,
   createTestimonial,
   deleteDiaryEntry,
   deleteMyAccount,
+  deleteNewsletterSubscriberAdmin,
   deleteTestimonial,
   ensureValidSession,
   fetchProfile,
@@ -15,14 +17,20 @@ import {
   listAllTestimonialsAdmin,
   listMyDiary,
   listMyTestimonials,
+  listNewsletterSubscribersAdmin,
+  listPageViewsAdmin,
   moderateTestimonial,
   sendPasswordReset,
   signInWithPassword,
   signOut,
   signUpWithPassword,
   updateProfile,
+  uploadDiaryPhoto,
+  uploadTestimonialPhoto,
   type AuthSession,
   type DiaryEntry,
+  type NewsletterSubscriber,
+  type PageViewRow,
   type Profile,
   type Testimonial,
   type TestimonialStatus,
@@ -65,8 +73,11 @@ export default function MemberArea() {
 
   // Data state
   const [diary, setDiary] = useState<DiaryEntry[]>([]);
+  const [diaryPhotoUrls, setDiaryPhotoUrls] = useState<Record<string, string>>({});
   const [myTestimonials, setMyTestimonials] = useState<Testimonial[]>([]);
   const [adminTestimonials, setAdminTestimonials] = useState<Testimonial[]>([]);
+  const [subscribers, setSubscribers] = useState<NewsletterSubscriber[]>([]);
+  const [pageViews, setPageViews] = useState<PageViewRow[]>([]);
   const [loadingData, setLoadingData] = useState(false);
 
   // Diary form
@@ -77,6 +88,7 @@ export default function MemberArea() {
   const [dCost, setDCost] = useState("");
   const [dRating, setDRating] = useState<number | null>(5);
   const [dBody, setDBody] = useState("");
+  const [dPhotoFile, setDPhotoFile] = useState<File | null>(null);
   const [dBusy, setDBusy] = useState(false);
 
   // Testimonial form
@@ -88,6 +100,7 @@ export default function MemberArea() {
   const [tBody, setTBody] = useState("");
   const [tRating, setTRating] = useState<number | null>(5);
   const [tConsent, setTConsent] = useState(false);
+  const [tPhotoFile, setTPhotoFile] = useState<File | null>(null);
   const [tBusy, setTBusy] = useState(false);
 
   // Profile form
@@ -117,10 +130,34 @@ export default function MemberArea() {
       setTCity((curr) => curr || prof?.city || "");
       setTVehicle((curr) => curr || prof?.vehicle || "");
       if (prof?.role === "admin") {
-        const all = await listAllTestimonialsAdmin(valid.access_token);
+        const [all, subs, views] = await Promise.all([
+          listAllTestimonialsAdmin(valid.access_token),
+          listNewsletterSubscribersAdmin(valid.access_token).catch(() => []),
+          listPageViewsAdmin(valid.access_token, 30).catch(() => []),
+        ]);
         setAdminTestimonials(all);
+        setSubscribers(subs);
+        setPageViews(views);
       } else {
         setAdminTestimonials([]);
+        setSubscribers([]);
+        setPageViews([]);
+      }
+      const photoEntries = entries.filter((item) => item.photo_url);
+      if (photoEntries.length > 0) {
+        const signed = await Promise.all(
+          photoEntries.map(async (item) => {
+            const url = await createSignedDiaryPhotoUrl(valid.access_token, item.photo_url!);
+            return [item.id, url] as const;
+          }),
+        );
+        const urlMap: Record<string, string> = {};
+        for (const [id, url] of signed) {
+          if (url) urlMap[id] = url;
+        }
+        setDiaryPhotoUrls(urlMap);
+      } else {
+        setDiaryPhotoUrls({});
       }
     } catch (err) {
       setNotice({ tone: "error", text: err instanceof Error ? err.message : "Erro ao carregar seus dados." });
@@ -155,6 +192,17 @@ export default function MemberArea() {
     () => adminTestimonials.filter((t) => t.status === "pendente").length,
     [adminTestimonials],
   );
+  const analyticsSummary = useMemo(() => {
+    const total = pageViews.reduce((sum, row) => sum + row.views, 0);
+    const byPath = new Map<string, number>();
+    for (const row of pageViews) {
+      byPath.set(row.path, (byPath.get(row.path) ?? 0) + row.views);
+    }
+    const top = Array.from(byPath.entries())
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 8);
+    return { total, top };
+  }, [pageViews]);
 
   const handleAuthSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -192,8 +240,11 @@ export default function MemberArea() {
     setSession(null);
     setProfile(null);
     setDiary([]);
+    setDiaryPhotoUrls({});
     setMyTestimonials([]);
     setAdminTestimonials([]);
+    setSubscribers([]);
+    setPageViews([]);
     setTab("diario");
     setNotice({ tone: "ok", text: "Você saiu da sua conta com segurança." });
   };
@@ -209,6 +260,10 @@ export default function MemberArea() {
     setNotice(null);
     try {
       const valid = (await ensureValidSession()) ?? session;
+      let photoPath: string | null = null;
+      if (dPhotoFile) {
+        photoPath = await uploadDiaryPhoto(valid.access_token, valid.user.id, dPhotoFile);
+      }
       const created = await createDiaryEntry(valid.access_token, {
         user_id: valid.user.id,
         title: dTitle.trim(),
@@ -218,9 +273,13 @@ export default function MemberArea() {
         cost_brl: dCost ? Math.max(0, Number(dCost)) : null,
         rating: dRating,
         body: dBody.trim(),
-        photo_url: null,
+        photo_url: photoPath,
       });
       setDiary((prev) => [created, ...prev]);
+      if (photoPath) {
+        const signed = await createSignedDiaryPhotoUrl(valid.access_token, photoPath);
+        if (signed) setDiaryPhotoUrls((prev) => ({ ...prev, [created.id]: signed }));
+      }
       setDTitle("");
       setDLocation("");
       setDDate("");
@@ -228,6 +287,7 @@ export default function MemberArea() {
       setDCost("");
       setDRating(5);
       setDBody("");
+      setDPhotoFile(null);
       setNotice({ tone: "ok", text: "Entrada salva no seu diário de bordo privado." });
     } catch (err) {
       setNotice({ tone: "error", text: err instanceof Error ? err.message : "Erro ao salvar no diário." });
@@ -272,6 +332,10 @@ export default function MemberArea() {
     setNotice(null);
     try {
       const valid = (await ensureValidSession()) ?? session;
+      let photoUrl: string | null = null;
+      if (tPhotoFile) {
+        photoUrl = await uploadTestimonialPhoto(valid.access_token, valid.user.id, tPhotoFile);
+      }
       const created = await createTestimonial(valid.access_token, {
         user_id: valid.user.id,
         author_name: tName.trim() || "Viajante Rota Plena",
@@ -282,6 +346,7 @@ export default function MemberArea() {
         body: tBody.trim(),
         rating: tRating,
         consent_public: true,
+        photo_url: photoUrl,
       });
       setMyTestimonials((prev) => [created, ...prev]);
       if (profile?.role === "admin") setAdminTestimonials((prev) => [created, ...prev]);
@@ -289,6 +354,7 @@ export default function MemberArea() {
       setTQuote("");
       setTBody("");
       setTConsent(false);
+      setTPhotoFile(null);
       setNotice({ tone: "ok", text: "Depoimento enviado! Ele fica aguardando aprovação antes de aparecer no mural público." });
     } catch (err) {
       setNotice({ tone: "error", text: err instanceof Error ? err.message : "Erro ao enviar depoimento." });
@@ -321,6 +387,33 @@ export default function MemberArea() {
     } catch (err) {
       setNotice({ tone: "error", text: err instanceof Error ? err.message : "Erro ao moderar." });
     }
+  };
+
+  const handleDeleteSubscriber = async (id: string) => {
+    if (!session || !window.confirm("Remover este e-mail da newsletter?")) return;
+    try {
+      const valid = (await ensureValidSession()) ?? session;
+      await deleteNewsletterSubscriberAdmin(valid.access_token, id);
+      setSubscribers((prev) => prev.filter((item) => item.id !== id));
+      setNotice({ tone: "ok", text: "Inscrito removido." });
+    } catch (err) {
+      setNotice({ tone: "error", text: err instanceof Error ? err.message : "Erro ao remover inscrito." });
+    }
+  };
+
+  const exportSubscribersCsv = () => {
+    const csvRows = [
+      "email,nome,origem,data",
+      ...subscribers.map((s) => `"${s.email.replaceAll('"', '""')}","${s.name.replaceAll('"', '""')}","${s.source}",${s.created_at}`),
+    ].join("\n");
+    const url = URL.createObjectURL(new Blob([csvRows], { type: "text/csv;charset=utf-8" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `newsletter-rota-plena-${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1500);
   };
 
   const handleProfileSave = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -514,7 +607,7 @@ export default function MemberArea() {
             <div className="ma-panel" role="tabpanel">
               <form className="ma-form boxed" onSubmit={handleDiarySubmit}>
                 <h3>Nova entrada no diário de bordo</h3>
-                <p className="ma-hint">Estes registros são <strong>privados</strong> (só você enxerga). Upload de fotos será liberado em uma próxima atualização.</p>
+                <p className="ma-hint">Estes registros e fotos são <strong>privados</strong> (só você enxerga). Imagens são reduzidas automaticamente no aparelho antes do envio.</p>
                 <div className="ma-form-2">
                   <label>
                     <span>Título da saída</span>
@@ -542,6 +635,11 @@ export default function MemberArea() {
                 <label>
                   <span>Como foi a viagem</span>
                   <textarea rows={4} required value={dBody} onChange={(e) => setDBody(e.target.value)} placeholder="Estrada, clima, onde dormiu, o que faria diferente na próxima…" />
+                </label>
+                <label className="ma-file-label">
+                  <span>Foto opcional (reduzida automaticamente)</span>
+                  <input type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => setDPhotoFile(e.target.files?.[0] ?? null)} />
+                  {dPhotoFile && <small className="ma-file-chosen">Selecionada: {dPhotoFile.name}</small>}
                 </label>
                 <div className="wk-rating-row">
                   <span className="wk-rating-label">Avaliação</span>
@@ -577,6 +675,9 @@ export default function MemberArea() {
                         </div>
                         {entry.rating && <span className="wk-stars" aria-label={`${entry.rating} estrelas`}>{"★★★★★".slice(0, entry.rating)}</span>}
                       </header>
+                      {diaryPhotoUrls[entry.id] && (
+                        <img className="ma-entry-photo" src={diaryPhotoUrls[entry.id]} alt={`Foto de ${entry.title}`} loading="lazy" />
+                      )}
                       <p>{entry.body}</p>
                       <footer>
                         <div className="ma-entry-stats">
@@ -631,6 +732,11 @@ export default function MemberArea() {
                 <label>
                   <span>História completa (opcional)</span>
                   <textarea rows={3} maxLength={4000} value={tBody} onChange={(e) => setTBody(e.target.value)} placeholder="Conte o que deu certo e uma dica para quem quer tentar…" />
+                </label>
+                <label className="ma-file-label">
+                  <span>Foto opcional da viagem (reduzida automaticamente)</span>
+                  <input type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => setTPhotoFile(e.target.files?.[0] ?? null)} />
+                  {tPhotoFile && <small className="ma-file-chosen">Selecionada: {tPhotoFile.name}</small>}
                 </label>
                 <label className="ma-consent">
                   <input type="checkbox" checked={tConsent} onChange={(e) => setTConsent(e.target.checked)} />
@@ -734,6 +840,9 @@ export default function MemberArea() {
                           <small>{[item.author_name, item.city, item.vehicle, item.destination, formatDateBr(item.created_at)].filter(Boolean).join(" · ")}</small>
                         </div>
                       </header>
+                      {item.photo_url && (
+                        <img className="ma-entry-photo" src={item.photo_url} alt={`Foto enviada em ${item.destination || item.author_name}`} loading="lazy" />
+                      )}
                       {item.body && <p>{item.body}</p>}
                       <footer>
                         <div className="ma-mod-actions">
@@ -756,6 +865,56 @@ export default function MemberArea() {
                   ))}
                 </ul>
               )}
+
+              <div className="ma-admin-grid">
+                <section className="ma-admin-card">
+                  <header>
+                    <h3>Visitas (últimos 30 dias)</h3>
+                    <b>{analyticsSummary.total.toLocaleString("pt-BR")}</b>
+                  </header>
+                  <p className="ma-hint">Contagem 100% anônima e sem cookies.</p>
+                  {analyticsSummary.top.length === 0 ? (
+                    <p className="ma-hint">As primeiras visitas aparecerão aqui conforme o público navega.</p>
+                  ) : (
+                    <ul className="ma-stats-list">
+                      {analyticsSummary.top.map(([path, views]) => (
+                        <li key={path}>
+                          <code>{path}</code>
+                          <b>{views.toLocaleString("pt-BR")}</b>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </section>
+
+                <section className="ma-admin-card">
+                  <header>
+                    <h3>Newsletter ({subscribers.length})</h3>
+                    {subscribers.length > 0 && (
+                      <button type="button" className="wk-btn-outline" onClick={exportSubscribersCsv}>
+                        Baixar CSV
+                      </button>
+                    )}
+                  </header>
+                  {subscribers.length === 0 ? (
+                    <p className="ma-hint">Nenhum inscrito ainda. Os cadastros da Home e de /sobre/ chegam aqui.</p>
+                  ) : (
+                    <ul className="ma-subs-list">
+                      {subscribers.slice(0, 12).map((sub) => (
+                        <li key={sub.id}>
+                          <div>
+                            <b>{sub.email}</b>
+                            <small>{[sub.name, sub.source, formatDateBr(sub.created_at)].filter(Boolean).join(" · ")}</small>
+                          </div>
+                          <button type="button" className="ma-danger-link" onClick={() => void handleDeleteSubscriber(sub.id)}>
+                            Remover
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </section>
+              </div>
             </div>
           )}
         </>

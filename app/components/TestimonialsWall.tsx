@@ -82,6 +82,14 @@ export default function TestimonialsWall() {
                   </span>
                 )}
               </header>
+              {item.photo_url && (
+                <img
+                  className="dep-photo"
+                  src={item.photo_url}
+                  alt={`Foto enviada por ${item.author_name}${item.destination ? ` em ${item.destination}` : ""}`}
+                  loading="lazy"
+                />
+              )}
               <blockquote>“{item.quote}”</blockquote>
               {item.body && <p className="dep-body">{item.body}</p>}
               <footer>

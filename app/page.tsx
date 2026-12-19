@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PortalFooter, PortalHeader } from "./components/PortalChrome";
 import WeekendWeatherTeaser from "./components/WeekendWeatherTeaser";
+import NewsletterForm from "./components/NewsletterForm";
 import { getPublishedArticles } from "../db/cms";
 import { getPublicDiaryEntries } from "../db/diaries";
 import { cronicaSlugs, primeirosPassosSlugs } from "./data/editorial";
-import { absoluteUrl, mailto } from "./site-config";
+import { absoluteUrl } from "./site-config";
 
 export const metadata: Metadata = {
   alternates: { canonical: absoluteUrl("/") },
@@ -240,28 +241,27 @@ export default async function Home() {
 
       {/* NEWSLETTER & COMUNIDADE INSTAGRAM */}
       <section id="newsletter" className="rp-section deep rp-cta-band">
-        <div className="rp-newsletter">
+        <div className="rp-newsletter rp-newsletter-v2">
           <div>
             <p className="eyebrow">JUNTE-SE À ESTRADA</p>
             <h2>Um relato, um lugar e uma dica a cada quinze dias.</h2>
             <p>
-              Sem spam e sem pressa. Receba as novidades por e-mail ou acompanhe o dia a dia das saídas
-              no Instagram <strong>@rota_plena</strong>.
+              Sem spam e sem pressa. Deixe seu e-mail para receber as novidades ou acompanhe o dia a dia
+              das saídas no Instagram <strong>@rota_plena</strong>.
             </p>
+            <div className="rp-nl-secondary">
+              <a
+                className="button button-ghost"
+                href="https://www.instagram.com/rota_plena"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Seguir @rota_plena
+              </a>
+              <Link className="text-link" href="/minha-conta/">Criar meu diário de bordo →</Link>
+            </div>
           </div>
-          <nav>
-            <a className="button button-primary" href={mailto("Quero receber")}>
-              Quero receber por e-mail →
-            </a>
-            <a
-              className="button button-ghost"
-              href="https://www.instagram.com/rota_plena"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Seguir @rota_plena
-            </a>
-          </nav>
+          <NewsletterForm source="home" />
         </div>
       </section>
 

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Fraunces, Plus_Jakarta_Sans } from "next/font/google";
 import CookieNotice from "./components/CookieNotice";
+import PageViewTracker from "./components/PageViewTracker";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL, absoluteUrl } from "./site-config";
 import "./globals.css";
 
@@ -105,6 +106,7 @@ export default function RootLayout({
         className="antialiased"
       >
         {children}
+        <PageViewTracker />
         <CookieNotice />
       </body>
     </html>
