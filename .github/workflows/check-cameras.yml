@@ -1,0 +1,87 @@
+name: Checagem Mensal de Câmeras
+
+on:
+  schedule:
+    # Todo dia 1º de cada mês às 09h BRT (12h UTC)
+    - cron: "0 12 1 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: check-cameras-rota-plena
+  cancel-in-progress: false
+
+jobs:
+  check-links:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Testar links da Central de Câmeras
+        id: probe
+        run: python3 scripts/check_cameras.py --report camera-report.md
+
+      - name: Abrir ou atualizar Issue se houver alerta
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require("fs");
+            const report = fs.readFileSync("camera-report.md", "utf8");
+            const needsReview = "${{ steps.probe.outputs.needs_review }}" === "true";
+            const title = "Revisar links da Central de Câmeras";
+            const { owner, repo } = context.repo;
+
+            const { data: openIssues } = await github.rest.issues.listForRepo({
+              owner,
+              repo,
+              state: "open",
+              creator: "github-actions[bot]",
+              per_page: 20,
+            });
+            const existing = openIssues.find((issue) => issue.title === title);
+
+            if (needsReview) {
+              const body = `${report}\n---\n_Execução: ${process.env.GITHUB_SERVER_URL}/${owner}/${repo}/actions/runs/${context.runId}_`;
+              if (existing) {
+                await github.rest.issues.createComment({
+                  owner,
+                  repo,
+                  issue_number: existing.number,
+                  body,
+                });
+                console.log(`Comentário adicionado na issue #${existing.number}.`);
+              } else {
+                const { data: created } = await github.rest.issues.create({
+                  owner,
+                  repo,
+                  title,
+                  body,
+                });
+                console.log(`Issue aberta: #${created.number}.`);
+              }
+            } else if (existing) {
+              await github.rest.issues.createComment({
+                owner,
+                repo,
+                issue_number: existing.number,
+                body: `Todas as câmeras voltaram a responder normalmente.\n\n${report}`,
+              });
+              await github.rest.issues.update({
+                owner,
+                repo,
+                issue_number: existing.number,
+                state: "closed",
+              });
+              console.log(`Issue #${existing.number} encerrada automaticamente.`);
+            } else {
+              console.log("Tudo OK — nenhuma issue aberta ou necessária.");
+            }
