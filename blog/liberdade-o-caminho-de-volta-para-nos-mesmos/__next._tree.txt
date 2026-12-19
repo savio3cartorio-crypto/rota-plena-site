@@ -1,0 +1,3 @@
+:HL["/_next/static/chunks/03hkz.v34volo.css","style"]
+:HL["/rota-plena-marca.svg","image"]
+0:{"tree":{"name":"","param":null,"prefetchHints":16,"slots":{"children":{"name":"blog","param":null,"prefetchHints":0,"slots":{"children":{"name":"slug","param":{"type":"d","key":"liberdade-o-caminho-de-volta-para-nos-mesmos","siblings":null},"prefetchHints":0,"slots":{"children":{"name":"__PAGE__","param":null,"prefetchHints":0,"slots":null}}}}}}},"staleTime":300,"buildId":"n0ixxeVWiEIITmVw_VZ-c"}
